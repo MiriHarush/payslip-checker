@@ -1,0 +1,74 @@
+from datetime import date
+from decimal import Decimal
+
+from pydantic import BaseModel, Field
+
+
+class Payslip(BaseModel):
+    """Financial data of a single monthly payslip (v1: one fixed format).
+
+    Contains no PII - this is what the LLM extracts and what our Python
+    calculation tools will check.
+    """
+
+    period_month: int = Field(ge=1, le=12)
+    period_year: int
+
+    # Employment terms - drive entitlements (vacation, recuperation pay)
+    employment_start_date: date
+    job_percentage: Decimal
+    tax_credit_points: Decimal  # explained only, income tax is not verified in v1
+
+    # Attendance summary printed on the payslip
+    work_days: int
+    regular_hours: Decimal
+
+    # Payments
+    base_salary: Decimal
+    hourly_rate: Decimal
+    overtime_125_hours: Decimal
+    overtime_125_amount: Decimal
+    overtime_150_hours: Decimal
+    overtime_150_amount: Decimal
+    travel_allowance: Decimal
+    gross_total: Decimal
+
+    # Deductions
+    income_tax: Decimal
+    national_insurance: Decimal
+    health_tax: Decimal
+    pension_employee: Decimal
+    total_deductions: Decimal
+
+    net_pay: Decimal
+
+    # Employer contributions (not deducted from the employee)
+    pensionable_salary: Decimal
+    pension_employer: Decimal
+    severance_employer: Decimal
+
+    # Leave: previous balance + accrued - used = balance
+    vacation_days_previous_balance: Decimal
+    vacation_days_accrued: Decimal
+    vacation_days_used: Decimal
+    vacation_days_balance: Decimal
+    sick_days_previous_balance: Decimal
+    sick_days_accrued: Decimal
+    sick_days_used: Decimal
+    sick_days_balance: Decimal
+
+
+class EmployeeIdentity(BaseModel):
+    """PII printed on the payslip. Never sent to the LLM."""
+
+    full_name: str
+    national_id: str
+    address: str
+    bank_name: str
+    bank_branch: str
+    bank_account: str
+    employee_number: str
+    job_title: str
+    employer_name: str
+    employer_company_id: str
+    employer_address: str
