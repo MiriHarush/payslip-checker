@@ -64,10 +64,10 @@ def build_identity(fake: Faker, rng: random.Random) -> EmployeeIdentity:
 
 
 def build_payslip(rng: random.Random, month: int, year: int) -> Payslip:
-    start_date = date(rng.randint(2014, year - 1), rng.randint(1, 12), 1)
+    start_date = date(rng.randint(1980, year - 1), rng.randint(1, 12), 1)
     seniority_years = year - start_date.year
 
-    base_salary = Decimal(rng.randrange(9000, 22001, 500))
+    base_salary = Decimal(rng.randrange(9000, 80001, 500))
     hourly_rate = money(base_salary / STANDARD_MONTHLY_HOURS)
     ot125_hours = Decimal(rng.randint(0, 16))
     ot150_hours = Decimal(rng.randint(0, 6))

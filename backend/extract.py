@@ -36,11 +36,11 @@ def is_visual_order(text: str) -> bool:
             reversed_count+=1
     return reversed_count > readable_count
 
-    """"   
-    readable = sum(word in text for word in PAYSLIP_WORDS)
-    reversed_ = sum(word[::-1] in text for word in PAYSLIP_WORDS)
-    return reversed_ > readable
-    """
+     
+    #readable = sum(word in text for word in PAYSLIP_WORDS)
+    #reversed_ = sum(word[::-1] in text for word in PAYSLIP_WORDS)
+    #return reversed_ > readable
+    
 def extract_text(source: str | Path | IO[bytes]) -> str:
     """Return the PDF's text, one printed line per text line.
 

@@ -72,3 +72,13 @@ class EmployeeIdentity(BaseModel):
     employer_name: str
     employer_company_id: str
     employer_address: str
+
+
+class PayslipAnalysis(BaseModel):
+    """Response of POST /payslips."""
+
+    payslip: Payslip
+    # The exact text that was sent to the LLM - lets the user verify no PII left
+    redacted_text: str
+    # Placeholders that were hidden, e.g. ["[NAME_1]", "[ID_1]"] - never the real values
+    hidden_fields: list[str]

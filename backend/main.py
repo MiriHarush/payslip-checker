@@ -1,11 +1,21 @@
+import io
+import logging
 import os
 from contextlib import asynccontextmanager
 
 import psycopg
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 
+from extract import extract_text
+from llm import extract_payslip
+from redact import redact
+from schemas import PayslipAnalysis
+
 DATABASE_URL = os.environ["DATABASE_URL"]
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -38,3 +48,43 @@ async def health():
         )
 
     return {"status": "ok", "postgres_version": pg_version, "pgvector": has_vector}
+
+
+@app.post("/payslips", response_model=PayslipAnalysis)
+def analyze_payslip(file: UploadFile):
+    """Upload a payslip PDF -> structured payslip data.
+
+    Pipeline: PDF -> text -> hide PII (locally) -> LLM -> validated Payslip.
+    """
+    content = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="File too large (max 5 MB)")
+    if not content.startswith(b"%PDF"):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+
+    try:
+        text = extract_text(io.BytesIO(content))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Could not read the PDF file")
+    if not text.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="No text found in the PDF - scanned payslips are not supported",
+        )
+
+    redacted, mapping = redact(text)
+
+    try:
+        payslip = extract_payslip(redacted)
+    except Exception:
+        logger.exception("LLM extraction failed")
+        raise HTTPException(
+            status_code=502,
+            detail="Could not analyze the payslip right now, please try again",
+        )
+
+    return PayslipAnalysis(
+        payslip=payslip,
+        redacted_text=redacted,
+        hidden_fields=list(mapping),
+    )
