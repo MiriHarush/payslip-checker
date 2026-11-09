@@ -1,18 +1,17 @@
 import io
 import logging
-import os
 from contextlib import asynccontextmanager
 
 import psycopg
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 
+from db import DATABASE_URL, SCHEMA
 from extract import extract_text
 from llm import extract_payslip
 from redact import redact
 from schemas import PayslipAnalysis
 
-DATABASE_URL = os.environ["DATABASE_URL"]
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 
 logger = logging.getLogger(__name__)
@@ -20,9 +19,9 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: enable pgvector (idempotent, safe on every restart)
+    # Startup: enable pgvector and create tables (idempotent, safe on every restart)
     async with await psycopg.AsyncConnection.connect(DATABASE_URL) as conn:
-        await conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+        await conn.execute(SCHEMA)
     yield
     # Shutdown: nothing to clean up yet
 

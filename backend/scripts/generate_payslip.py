@@ -1,24 +1,21 @@
-"""Generate a synthetic Hebrew payslip PDF plus its ground-truth JSON.
+"""Build and render a synthetic Hebrew payslip, derived from a contract.
 
-Usage (inside the backend container):
-    python -m scripts.generate_payslip --seed 1 --out data/synthetic/payslip_001
+Run through scripts.generate_case, which creates the contract and the payslip
+together for one employee.
 
 All data is fake (Faker). Tax/insurance amounts are simplified approximations,
 NOT real Israeli tax law - the goal is a realistic-looking, internally
 consistent payslip.
 """
 
-import argparse
-import json
 import random
-from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from faker import Faker
 from fpdf import FPDF
 
-from schemas import EmployeeIdentity, Payslip
+from schemas import ContractTerms, EmployeeIdentity, Payslip
 
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 CENT = Decimal("0.01")
@@ -63,25 +60,23 @@ def build_identity(fake: Faker, rng: random.Random) -> EmployeeIdentity:
     )
 
 
-def build_payslip(rng: random.Random, month: int, year: int) -> Payslip:
-    start_date = date(rng.randint(1980, year - 1), rng.randint(1, 12), 1)
-    seniority_years = year - start_date.year
-
-    base_salary = Decimal(rng.randrange(9000, 80001, 500))
+def build_payslip(rng: random.Random, month: int, year: int, contract: ContractTerms) -> Payslip:
+    """A correct payslip for one month, following the contract terms."""
+    base_salary = contract.base_salary
     hourly_rate = money(base_salary / STANDARD_MONTHLY_HOURS)
     ot125_hours = Decimal(rng.randint(0, 16))
     ot150_hours = Decimal(rng.randint(0, 6))
     ot125_amount = money(ot125_hours * hourly_rate * Decimal("1.25"))
     ot150_amount = money(ot150_hours * hourly_rate * Decimal("1.50"))
-    travel = Decimal(rng.choice([0, 225, 315, 450]))
+    travel = contract.travel_allowance
 
     gross = base_salary + ot125_amount + ot150_amount + travel
 
     # Pension is calculated on base salary only (no overtime / travel)
     pensionable_salary = base_salary
-    pension_employee = money(pensionable_salary * Decimal("0.06"))
-    pension_employer = money(pensionable_salary * Decimal("0.065"))
-    severance_employer = money(pensionable_salary * Decimal("0.0833"))
+    pension_employee = money(pensionable_salary * contract.pension_employee_percent / 100)
+    pension_employer = money(pensionable_salary * contract.pension_employer_percent / 100)
+    severance_employer = money(pensionable_salary * contract.severance_percent / 100)
 
     # Simplified approximations - not real tax brackets
     income_tax = money(gross * Decimal("0.10"))
@@ -89,9 +84,9 @@ def build_payslip(rng: random.Random, month: int, year: int) -> Payslip:
     health_tax = money(gross * Decimal("0.031"))
     total_deductions = income_tax + national_insurance + health_tax + pension_employee
 
-    # Leave accrual - simplified: more vacation after 5 years, 1.5 sick days a month
-    vacation_accrued = Decimal("1.00") if seniority_years < 6 else Decimal("1.17")
-    sick_accrued = Decimal("1.50")
+    # Leave accrual comes from the contract
+    vacation_accrued = money(contract.annual_vacation_days / 12)
+    sick_accrued = contract.monthly_sick_days
     vacation_prev = Decimal(rng.randint(3, 18))
     sick_prev = Decimal(rng.randint(5, 40))
     vacation_used = Decimal(rng.randint(0, 3))
@@ -100,8 +95,8 @@ def build_payslip(rng: random.Random, month: int, year: int) -> Payslip:
     return Payslip(
         period_month=month,
         period_year=year,
-        employment_start_date=start_date,
-        job_percentage=Decimal("100"),
+        employment_start_date=contract.start_date,
+        job_percentage=contract.job_percentage,
         tax_credit_points=Decimal(rng.choice(["2.25", "2.75", "3.25", "4.25"])),
         work_days=22 - int(vacation_used) - int(sick_used),
         regular_hours=STANDARD_MONTHLY_HOURS,
@@ -137,7 +132,7 @@ def fmt(value: Decimal) -> str:
     return f"{value:,.2f}"
 
 
-class PayslipPDF(FPDF):
+class HebrewPDF(FPDF):
     def __init__(self):
         super().__init__(format="A4")
         self.add_font("DejaVu", "", FONT_DIR / "DejaVuSans.ttf")
@@ -182,9 +177,15 @@ class PayslipPDF(FPDF):
             draw(row, bold=False)
         self.ln(2)
 
+    def paragraph(self, text: str):
+        """Wrapped body text, right-aligned."""
+        self.set_font("DejaVu", "", 10)
+        self.multi_cell(0, 6, text, align="R", new_x="LMARGIN", new_y="NEXT")
+        self.ln(2)
+
 
 def render_pdf(payslip: Payslip, identity: EmployeeIdentity, path: Path):
-    pdf = PayslipPDF()
+    pdf = HebrewPDF()
     pdf.add_page()
 
     pdf.set_font("DejaVu", "B", 16)
@@ -274,37 +275,3 @@ def render_pdf(payslip: Payslip, identity: EmployeeIdentity, path: Path):
 
     pdf.output(str(path))
 
-
-def main():
-    parser = argparse.ArgumentParser(description="Generate a synthetic payslip")
-    parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--month", type=int, default=10)
-    parser.add_argument("--year", type=int, default=2026)
-    parser.add_argument("--out", default="data/synthetic/payslip_001",
-                        help="Output path without extension (.pdf and .json are added)")
-    args = parser.parse_args()
-
-    rng = random.Random(args.seed)
-    fake = Faker("he_IL")
-    fake.seed_instance(args.seed)
-
-    identity = build_identity(fake, rng)
-    payslip = build_payslip(rng, args.month, args.year)
-
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    render_pdf(payslip, identity, out.with_suffix(".pdf"))
-
-    # Ground truth: what the PDF contains, for comparing against extraction later
-    ground_truth = {
-        "payslip": payslip.model_dump(mode="json"),
-        "identity": identity.model_dump(),
-    }
-    out.with_suffix(".json").write_text(
-        json.dumps(ground_truth, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    print(f"Wrote {out.with_suffix('.pdf')} and {out.with_suffix('.json')}")
-
-
-if __name__ == "__main__":
-    main()

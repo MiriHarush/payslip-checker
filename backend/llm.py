@@ -12,6 +12,8 @@ from google.genai import types
 from schemas import Payslip
 
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+EMBEDDING_MODEL = "gemini-embedding-001"
+EMBEDDING_DIMENSIONS = 768  # must match vector(768) in db.py
 
 EXTRACTION_PROMPT = """\
 You extract data from the text of an Israeli payslip (in Hebrew).
@@ -51,3 +53,20 @@ def extract_payslip(redacted_text: str) -> Payslip:
         ),
     )
     return Payslip.model_validate_json(response.text)
+
+
+def embed_texts(texts: list[str], for_query: bool = False) -> list[list[float]]:
+    """Turn each text into a vector of 768 numbers that represents its meaning.
+
+    Gemini tunes the vector to its role: a stored document ("RETRIEVAL_DOCUMENT")
+    or a question searching for documents ("RETRIEVAL_QUERY").
+    """
+    response = get_client().models.embed_content(
+        model=EMBEDDING_MODEL,
+        contents=texts,
+        config=types.EmbedContentConfig(
+            output_dimensionality=EMBEDDING_DIMENSIONS,
+            task_type="RETRIEVAL_QUERY" if for_query else "RETRIEVAL_DOCUMENT",
+        ),
+    )
+    return [embedding.values for embedding in response.embeddings]

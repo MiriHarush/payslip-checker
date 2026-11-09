@@ -28,7 +28,7 @@ def test_is_valid_israeli_id(id_number: str, expected: bool):
 
 def test_generated_ids_are_valid():
     """Every ID our generator made must pass the check."""
-    for json_path in SYNTHETIC_DIR.glob("*.json"):
+    for json_path in SYNTHETIC_DIR.glob("payslip_*.json"):
         truth = json.loads(json_path.read_text(encoding="utf-8"))
         assert is_valid_israeli_id(truth["identity"]["national_id"]), json_path.name
 
@@ -63,7 +63,7 @@ def test_redact_ids(text: str, expected: str):
     assert redact_ids(text, {}) == expected
 
 
-PDFS = sorted(SYNTHETIC_DIR.glob("*.pdf"))
+PDFS = sorted(SYNTHETIC_DIR.glob("payslip_*.pdf"))
 
 
 @pytest.mark.parametrize("pdf_path", PDFS, ids=[p.stem for p in PDFS])

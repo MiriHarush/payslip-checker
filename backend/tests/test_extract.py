@@ -7,7 +7,7 @@ import pytest
 from extract import extract_text, is_visual_order
 
 SYNTHETIC_DIR = Path(__file__).parent.parent / "data" / "synthetic"
-PDFS = sorted(SYNTHETIC_DIR.glob("*.pdf"))
+PDFS = sorted(SYNTHETIC_DIR.glob("payslip_*.pdf"))
 
 
 def fmt(value: str) -> str:

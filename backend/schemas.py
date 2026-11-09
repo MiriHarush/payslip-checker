@@ -58,6 +58,25 @@ class Payslip(BaseModel):
     sick_days_balance: Decimal
 
 
+class ContractTerms(BaseModel):
+    """The employment terms written in a personal employment contract.
+
+    The law sets minimums; a contract may give more (never less). The checks
+    on Day 5 compare the payslip against these terms and the law.
+    """
+
+    start_date: date
+    job_percentage: Decimal
+    base_salary: Decimal
+    annual_vacation_days: Decimal
+    monthly_sick_days: Decimal
+    pension_employee_percent: Decimal
+    pension_employer_percent: Decimal
+    severance_percent: Decimal
+    travel_allowance: Decimal
+    notice_period_days: int
+
+
 class EmployeeIdentity(BaseModel):
     """PII printed on the payslip. Never sent to the LLM."""
 

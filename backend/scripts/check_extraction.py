@@ -20,7 +20,7 @@ def main():
     total_fields = len(Payslip.model_fields)
     print(f"Model: {MODEL}\n")
 
-    for pdf_path in sorted(SYNTHETIC_DIR.glob("*.pdf")):
+    for pdf_path in sorted(SYNTHETIC_DIR.glob("payslip_*.pdf")):
         truth_data = json.loads(pdf_path.with_suffix(".json").read_text(encoding="utf-8"))
         truth = Payslip(**truth_data["payslip"])
 
