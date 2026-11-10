@@ -34,5 +34,24 @@ services:
       db:
         condition: service_healthy
 
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      # Next.js forwards /api/* to this address (see next.config.ts)
+      BACKEND_URL: http://backend:8000
+      # File-change events don't cross from Windows into the container; poll instead
+      WATCHPACK_POLLING: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      # Keep the container's own node_modules and build cache, not the host's
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+
 volumes:
   pgdata:

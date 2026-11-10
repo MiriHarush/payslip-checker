@@ -75,3 +75,53 @@ def test_llm_failure_returns_502(monkeypatch):
     monkeypatch.setattr(main, "extract_payslip", broken_llm)
     response = upload("payslip.pdf", PDF_PATH.read_bytes())
     assert response.status_code == 502
+
+
+def test_chat_returns_answer_with_sources(monkeypatch):
+    """The endpoint passes the question to rag.answer and returns its result."""
+    from contextlib import nullcontext
+
+    from schemas import ChatResponse, ChatSource
+
+    def fake_answer(conn, question, document):
+        return ChatResponse(
+            answer=f"תשובה על {document}",
+            sources=[ChatSource(document=document, section_number=6, title="ימי מחלה",
+                                text="העובד יצבור 2 ימי מחלה", similarity=0.77)],
+        )
+
+    monkeypatch.setattr(main, "connect", lambda: nullcontext(None))
+    monkeypatch.setattr(main.rag, "answer", fake_answer)
+
+    response = client.post("/chat", json={"document": "contract_002", "question": "כמה ימי מחלה?"})
+
+    assert response.status_code == 200
+    assert response.json()["answer"] == "תשובה על contract_002"
+    assert response.json()["sources"][0]["section_number"] == 6
+
+
+def test_chat_rejects_empty_question():
+    response = client.post("/chat", json={"document": "contract_002", "question": ""})
+    assert response.status_code == 422
+
+
+def test_list_samples():
+    response = client.get("/samples")
+    assert response.status_code == 200
+    assert "001" in response.json()
+
+
+def test_analyze_sample_uses_cache(fake_llm, monkeypatch):
+    monkeypatch.setattr(main, "_sample_cache", {})
+    first = client.post("/samples/001")
+    second = client.post("/samples/001")
+
+    assert first.status_code == 200
+    assert first.json() == second.json()
+    assert len(fake_llm) == 1  # the LLM was called only once
+
+
+def test_unknown_sample_is_rejected(fake_llm):
+    response = client.post("/samples/..%2F..%2Fetc%2Fpasswd")
+    assert response.status_code == 404
+    assert fake_llm == []

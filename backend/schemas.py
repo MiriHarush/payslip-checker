@@ -101,3 +101,34 @@ class PayslipAnalysis(BaseModel):
     redacted_text: str
     # Placeholders that were hidden, e.g. ["[NAME_1]", "[ID_1]"] - never the real values
     hidden_fields: list[str]
+
+
+class ChatRequest(BaseModel):
+    """Body of POST /chat."""
+
+    document: str  # which contract to ask about, e.g. "contract_002"
+    question: str = Field(min_length=1, max_length=500)
+
+
+class ChatSource(BaseModel):
+    """One section the answer is based on - shown to the user as a citation."""
+
+    document: str  # "contract_002" or "labor_law"
+    section_number: int
+    title: str
+    text: str
+    similarity: float
+
+
+class ChatAnswer(BaseModel):
+    """What the LLM returns: the answer and which numbered sources it used."""
+
+    answer: str
+    source_ids: list[int]
+
+
+class ChatResponse(BaseModel):
+    """Response of POST /chat."""
+
+    answer: str
+    sources: list[ChatSource]
