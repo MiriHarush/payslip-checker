@@ -1,7 +1,19 @@
 from datetime import date
 from decimal import Decimal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
+
+
+def parse_number(value: object) -> object:
+    """Accept "42,000.00" as well as "42000.00" - an LLM may copy the thousands separator."""
+    if isinstance(value, str):
+        return value.replace(",", "").strip()
+    return value
+
+
+# A Decimal that also accepts numbers written with thousands separators
+Number = Annotated[Decimal, BeforeValidator(parse_number)]
 
 
 class Payslip(BaseModel):
@@ -16,46 +28,46 @@ class Payslip(BaseModel):
 
     # Employment terms - drive entitlements (vacation, recuperation pay)
     employment_start_date: date
-    job_percentage: Decimal
-    tax_credit_points: Decimal  # explained only, income tax is not verified in v1
+    job_percentage: Number
+    tax_credit_points: Number  # explained only, income tax is not verified in v1
 
     # Attendance summary printed on the payslip
     work_days: int
-    regular_hours: Decimal
+    regular_hours: Number
 
     # Payments
-    base_salary: Decimal
-    hourly_rate: Decimal
-    overtime_125_hours: Decimal
-    overtime_125_amount: Decimal
-    overtime_150_hours: Decimal
-    overtime_150_amount: Decimal
-    travel_allowance: Decimal
-    gross_total: Decimal
+    base_salary: Number
+    hourly_rate: Number
+    overtime_125_hours: Number
+    overtime_125_amount: Number
+    overtime_150_hours: Number
+    overtime_150_amount: Number
+    travel_allowance: Number
+    gross_total: Number
 
     # Deductions
-    income_tax: Decimal
-    national_insurance: Decimal
-    health_tax: Decimal
-    pension_employee: Decimal
-    total_deductions: Decimal
+    income_tax: Number
+    national_insurance: Number
+    health_tax: Number
+    pension_employee: Number
+    total_deductions: Number
 
-    net_pay: Decimal
+    net_pay: Number
 
     # Employer contributions (not deducted from the employee)
-    pensionable_salary: Decimal
-    pension_employer: Decimal
-    severance_employer: Decimal
+    pensionable_salary: Number
+    pension_employer: Number
+    severance_employer: Number
 
     # Leave: previous balance + accrued - used = balance
-    vacation_days_previous_balance: Decimal
-    vacation_days_accrued: Decimal
-    vacation_days_used: Decimal
-    vacation_days_balance: Decimal
-    sick_days_previous_balance: Decimal
-    sick_days_accrued: Decimal
-    sick_days_used: Decimal
-    sick_days_balance: Decimal
+    vacation_days_previous_balance: Number
+    vacation_days_accrued: Number
+    vacation_days_used: Number
+    vacation_days_balance: Number
+    sick_days_previous_balance: Number
+    sick_days_accrued: Number
+    sick_days_used: Number
+    sick_days_balance: Number
 
 
 class ContractTerms(BaseModel):
@@ -66,14 +78,14 @@ class ContractTerms(BaseModel):
     """
 
     start_date: date
-    job_percentage: Decimal
-    base_salary: Decimal
-    annual_vacation_days: Decimal
-    monthly_sick_days: Decimal
-    pension_employee_percent: Decimal
-    pension_employer_percent: Decimal
-    severance_percent: Decimal
-    travel_allowance: Decimal
+    job_percentage: Number
+    base_salary: Number
+    annual_vacation_days: Number
+    monthly_sick_days: Number
+    pension_employee_percent: Number
+    pension_employer_percent: Number
+    severance_percent: Number
+    travel_allowance: Number
     notice_period_days: int
 
 
@@ -138,8 +150,8 @@ class AttendanceDay(BaseModel):
     """One work day in an attendance report."""
 
     day: date
-    hours: Decimal  # hours worked; 0 on an absence day
-    absence: str | None = None  # None, "vacation" or "sick"
+    hours: Number  # hours worked; 0 on an absence day
+    absence: Literal["vacation", "sick"] | None = None  # only these two values are allowed
 
 
 class AttendanceReport(BaseModel):
