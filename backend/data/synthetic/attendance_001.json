@@ -1,0 +1,126 @@
+{
+  "attendance": {
+    "month": 10,
+    "year": 2026,
+    "days": [
+      {
+        "day": "2026-10-01",
+        "hours": "0",
+        "absence": "sick"
+      },
+      {
+        "day": "2026-10-04",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-05",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-06",
+        "hours": "11.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-07",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-08",
+        "hours": "10.9",
+        "absence": null
+      },
+      {
+        "day": "2026-10-11",
+        "hours": "0",
+        "absence": "vacation"
+      },
+      {
+        "day": "2026-10-12",
+        "hours": "11.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-13",
+        "hours": "11.9",
+        "absence": null
+      },
+      {
+        "day": "2026-10-14",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-15",
+        "hours": "9.9",
+        "absence": null
+      },
+      {
+        "day": "2026-10-18",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-19",
+        "hours": "10.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-20",
+        "hours": "0",
+        "absence": "vacation"
+      },
+      {
+        "day": "2026-10-21",
+        "hours": "10.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-22",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-25",
+        "hours": "0",
+        "absence": "sick"
+      },
+      {
+        "day": "2026-10-26",
+        "hours": "11.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-27",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-28",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-29",
+        "hours": "8.4",
+        "absence": null
+      }
+    ]
+  },
+  "identity": {
+    "full_name": "עומרי עבדאללה",
+    "national_id": "291417772",
+    "address": "פנינה 84, בני ציון",
+    "bank_name": "בנק מזרחי טפחות",
+    "bank_branch": "907",
+    "bank_account": "3622457",
+    "employee_number": "2537",
+    "job_title": "טכנאי",
+    "employer_name": "יעקבי מערכות בע\"מ",
+    "employer_company_id": "510669074",
+    "employer_address": "טאבליא 93, גנות הדר"
+  }
+}

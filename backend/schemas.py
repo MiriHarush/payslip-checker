@@ -132,3 +132,19 @@ class ChatResponse(BaseModel):
 
     answer: str
     sources: list[ChatSource]
+
+
+class AttendanceDay(BaseModel):
+    """One work day in an attendance report."""
+
+    day: date
+    hours: Decimal  # hours worked; 0 on an absence day
+    absence: str | None = None  # None, "vacation" or "sick"
+
+
+class AttendanceReport(BaseModel):
+    """A monthly attendance report (דוח נוכחות): one row per work day."""
+
+    month: int = Field(ge=1, le=12)
+    year: int
+    days: list[AttendanceDay]

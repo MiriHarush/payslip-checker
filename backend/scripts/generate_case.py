@@ -1,11 +1,13 @@
-"""Generate a synthetic employee "case": a contract and a payslip that follows it.
+"""Generate a synthetic employee "case": contract, attendance report and payslip.
 
 Usage (inside the backend container):
     python -m scripts.generate_case --seed 1 --name 001
+    python -m scripts.generate_case --seed 5 --name 005 --error unpaid_overtime
 
 Writes to data/synthetic/:
-    contract_001.pdf + contract_001.json   (terms, sections, identity)
-    payslip_001.pdf  + payslip_001.json    (payslip data, identity)
+    contract_001.pdf   + contract_001.json    (terms, sections, identity)
+    attendance_001.pdf + attendance_001.json  (one row per work day)
+    payslip_001.pdf    + payslip_001.json     (payslip data, identity, planted error)
 The JSON files are the ground truth: what the PDFs really contain.
 """
 
@@ -16,8 +18,9 @@ from pathlib import Path
 
 from faker import Faker
 
+from scripts.generate_attendance import build_attendance, render_attendance_pdf
 from scripts.generate_contract import build_contract, contract_sections, render_contract_pdf
-from scripts.generate_payslip import build_identity, build_payslip, render_pdf
+from scripts.generate_payslip import PLANTED_ERRORS, build_identity, build_payslip, render_pdf
 
 OUT_DIR = Path("data/synthetic")
 
@@ -27,24 +30,27 @@ def write_json(path: Path, data: dict):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate a synthetic contract + payslip")
+    parser = argparse.ArgumentParser(description="Generate a synthetic contract + attendance + payslip")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--name", default="001", help="Suffix for the output files")
     parser.add_argument("--month", type=int, default=10)
     parser.add_argument("--year", type=int, default=2026)
+    parser.add_argument("--error", choices=sorted(PLANTED_ERRORS), help="Plant one mistake in the payslip")
     args = parser.parse_args()
 
     rng = random.Random(args.seed)
     fake = Faker("he_IL")
     fake.seed_instance(args.seed)
 
-    # Same employee in both documents; the payslip follows the contract terms
+    # Same employee in all documents; the payslip follows the contract and the attendance
     identity = build_identity(fake, rng)
     contract = build_contract(rng, args.year)
-    payslip = build_payslip(rng, args.month, args.year, contract)
+    attendance = build_attendance(rng, args.month, args.year)
+    payslip = build_payslip(rng, args.month, args.year, contract, attendance, error=args.error)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     contract_path = OUT_DIR / f"contract_{args.name}"
+    attendance_path = OUT_DIR / f"attendance_{args.name}"
     payslip_path = OUT_DIR / f"payslip_{args.name}"
 
     render_contract_pdf(contract, identity, contract_path.with_suffix(".pdf"))
@@ -54,13 +60,21 @@ def main():
         "identity": identity.model_dump(),
     })
 
+    render_attendance_pdf(attendance, identity, attendance_path.with_suffix(".pdf"))
+    write_json(attendance_path.with_suffix(".json"), {
+        "attendance": attendance.model_dump(mode="json"),
+        "identity": identity.model_dump(),
+    })
+
     render_pdf(payslip, identity, payslip_path.with_suffix(".pdf"))
     write_json(payslip_path.with_suffix(".json"), {
         "payslip": payslip.model_dump(mode="json"),
         "identity": identity.model_dump(),
+        "planted_error": args.error,  # None = a correct payslip
     })
 
-    print(f"Wrote {contract_path}.pdf/.json and {payslip_path}.pdf/.json")
+    error_note = f" (planted error: {args.error})" if args.error else ""
+    print(f"Wrote case {args.name}: contract, attendance, payslip{error_note}")
 
 
 if __name__ == "__main__":

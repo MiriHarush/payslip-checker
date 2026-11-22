@@ -1,0 +1,126 @@
+{
+  "attendance": {
+    "month": 10,
+    "year": 2026,
+    "days": [
+      {
+        "day": "2026-10-01",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-04",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-05",
+        "hours": "0",
+        "absence": "vacation"
+      },
+      {
+        "day": "2026-10-06",
+        "hours": "9.9",
+        "absence": null
+      },
+      {
+        "day": "2026-10-07",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-08",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-11",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-12",
+        "hours": "10.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-13",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-14",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-15",
+        "hours": "0",
+        "absence": "vacation"
+      },
+      {
+        "day": "2026-10-18",
+        "hours": "0",
+        "absence": "vacation"
+      },
+      {
+        "day": "2026-10-19",
+        "hours": "0",
+        "absence": "sick"
+      },
+      {
+        "day": "2026-10-20",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-21",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-22",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-25",
+        "hours": "10.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-26",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-27",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-28",
+        "hours": "9.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-29",
+        "hours": "8.4",
+        "absence": null
+      }
+    ]
+  },
+  "identity": {
+    "full_name": "אושרי חיימוב",
+    "national_id": "341672111",
+    "address": "אורנים 3, בית הלוי",
+    "bank_name": "בנק מזרחי טפחות",
+    "bank_branch": "662",
+    "bank_account": "4954919",
+    "employee_number": "1964",
+    "job_title": "נציג שירות",
+    "employer_name": "ח'ליל מערכות בע\"מ",
+    "employer_company_id": "518854214",
+    "employer_address": "דרך שועפאט סמ4 28, שפר"
+  }
+}

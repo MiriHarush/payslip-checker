@@ -15,7 +15,8 @@ from pathlib import Path
 from faker import Faker
 from fpdf import FPDF
 
-from schemas import ContractTerms, EmployeeIdentity, Payslip
+from payroll import count_absences, monthly_overtime
+from schemas import AttendanceReport, ContractTerms, EmployeeIdentity, Payslip
 
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 CENT = Decimal("0.01")
@@ -40,7 +41,8 @@ def israeli_id(rng: random.Random) -> str:
 
 def fake_address(fake: Faker, rng: random.Random) -> str:
     # Drop "(מושב)"-style suffixes: parentheses get mirrored in RTL PDF text
-    city = fake.city().split(" (")[0]
+    # Faker's data has both "(מושב)" and a reversed ")מושב(" form - cut at either
+    city = fake.city().split(" (")[0].split(" )")[0]
     return f"{fake.street_name()} {rng.randint(1, 120)}, {city}"
 
 
@@ -60,12 +62,43 @@ def build_identity(fake: Faker, rng: random.Random) -> EmployeeIdentity:
     )
 
 
-def build_payslip(rng: random.Random, month: int, year: int, contract: ContractTerms) -> Payslip:
-    """A correct payslip for one month, following the contract terms."""
+# Mistakes we can plant on purpose, to test whether the checks catch them (Day 6 evals)
+PLANTED_ERRORS = {
+    "unpaid_overtime": "שולמו פחות שעות נוספות 125% ממה שמופיע בדוח הנוכחות",
+    "sick_not_accrued": "ימי המחלה נצברו לפי החוק ולא לפי החוזה (או לא נצברו בכלל)",
+    "low_pension": "המעסיק הפריש לפנסיה 5% במקום האחוז שבחוזה",
+    "vacation_balance_error": "יתרת החופשה לא תואמת את החישוב (חסר יום)",
+    "extra_vacation_day": "בתלוש נוכה יום חופשה אחד יותר ממה שמופיע בדוח הנוכחות",
+}
+
+
+def build_payslip(
+    rng: random.Random,
+    month: int,
+    year: int,
+    contract: ContractTerms,
+    attendance: AttendanceReport,
+    error: str | None = None,
+) -> Payslip:
+    """The payslip for one month, following the contract and the attendance report.
+
+    With `error=None` the payslip is correct. With an error name from
+    PLANTED_ERRORS, one realistic mistake is made on purpose.
+    """
     base_salary = contract.base_salary
     hourly_rate = money(base_salary / STANDARD_MONTHLY_HOURS)
-    ot125_hours = Decimal(rng.randint(0, 16))
-    ot150_hours = Decimal(rng.randint(0, 6))
+
+    # Hours and absences come from the attendance report
+    ot125_hours, ot150_hours = monthly_overtime(attendance)
+    vacation_used = Decimal(count_absences(attendance, "vacation"))
+    sick_used = Decimal(count_absences(attendance, "sick"))
+    work_days = len(attendance.days) - int(vacation_used) - int(sick_used)
+
+    if error == "unpaid_overtime":
+        ot125_hours = max(ot125_hours - Decimal(rng.randint(2, 4)), Decimal("0"))
+    if error == "extra_vacation_day":
+        vacation_used += 1
+
     ot125_amount = money(ot125_hours * hourly_rate * Decimal("1.25"))
     ot150_amount = money(ot150_hours * hourly_rate * Decimal("1.50"))
     travel = contract.travel_allowance
@@ -74,8 +107,9 @@ def build_payslip(rng: random.Random, month: int, year: int, contract: ContractT
 
     # Pension is calculated on base salary only (no overtime / travel)
     pensionable_salary = base_salary
+    employer_percent = Decimal("5") if error == "low_pension" else contract.pension_employer_percent
     pension_employee = money(pensionable_salary * contract.pension_employee_percent / 100)
-    pension_employer = money(pensionable_salary * contract.pension_employer_percent / 100)
+    pension_employer = money(pensionable_salary * employer_percent / 100)
     severance_employer = money(pensionable_salary * contract.severance_percent / 100)
 
     # Simplified approximations - not real tax brackets
@@ -87,10 +121,15 @@ def build_payslip(rng: random.Random, month: int, year: int, contract: ContractT
     # Leave accrual comes from the contract
     vacation_accrued = money(contract.annual_vacation_days / 12)
     sick_accrued = contract.monthly_sick_days
+    if error == "sick_not_accrued":
+        # A common mistake: the law's 1.5 instead of the contract's better terms
+        sick_accrued = Decimal("1.5") if contract.monthly_sick_days > Decimal("1.5") else Decimal("0")
+
     vacation_prev = Decimal(rng.randint(3, 18))
     sick_prev = Decimal(rng.randint(5, 40))
-    vacation_used = Decimal(rng.randint(0, 3))
-    sick_used = Decimal(rng.randint(0, 2))
+    vacation_balance = vacation_prev + vacation_accrued - vacation_used
+    if error == "vacation_balance_error":
+        vacation_balance -= 1
 
     return Payslip(
         period_month=month,
@@ -98,7 +137,7 @@ def build_payslip(rng: random.Random, month: int, year: int, contract: ContractT
         employment_start_date=contract.start_date,
         job_percentage=contract.job_percentage,
         tax_credit_points=Decimal(rng.choice(["2.25", "2.75", "3.25", "4.25"])),
-        work_days=22 - int(vacation_used) - int(sick_used),
+        work_days=work_days,
         regular_hours=STANDARD_MONTHLY_HOURS,
         base_salary=base_salary,
         hourly_rate=hourly_rate,
@@ -120,7 +159,7 @@ def build_payslip(rng: random.Random, month: int, year: int, contract: ContractT
         vacation_days_previous_balance=vacation_prev,
         vacation_days_accrued=vacation_accrued,
         vacation_days_used=vacation_used,
-        vacation_days_balance=vacation_prev + vacation_accrued - vacation_used,
+        vacation_days_balance=vacation_balance,
         sick_days_previous_balance=sick_prev,
         sick_days_accrued=sick_accrued,
         sick_days_used=sick_used,

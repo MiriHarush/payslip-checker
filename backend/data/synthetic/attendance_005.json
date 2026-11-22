@@ -1,0 +1,126 @@
+{
+  "attendance": {
+    "month": 10,
+    "year": 2026,
+    "days": [
+      {
+        "day": "2026-10-01",
+        "hours": "0",
+        "absence": "vacation"
+      },
+      {
+        "day": "2026-10-04",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-05",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-06",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-07",
+        "hours": "10.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-08",
+        "hours": "11.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-11",
+        "hours": "11.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-12",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-13",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-14",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-15",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-18",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-19",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-20",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-21",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-22",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-25",
+        "hours": "9.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-26",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-27",
+        "hours": "11.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-28",
+        "hours": "8.4",
+        "absence": null
+      },
+      {
+        "day": "2026-10-29",
+        "hours": "0",
+        "absence": "vacation"
+      }
+    ]
+  },
+  "identity": {
+    "full_name": "עופרי עמאש",
+    "national_id": "945807303",
+    "address": "משעול נקר 116, מרחביה",
+    "bank_name": "בנק לאומי",
+    "bank_branch": "215",
+    "bank_account": "6337657",
+    "employee_number": "8685",
+    "job_title": "נציג שירות",
+    "employer_name": "אהרון מערכות בע\"מ",
+    "employer_company_id": "516819303",
+    "employer_address": "חושן 53, בית חשמונאי"
+  }
+}
