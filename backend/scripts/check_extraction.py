@@ -9,7 +9,7 @@ from pathlib import Path
 
 from evaluate import compare_payslips
 from extract import extract_text
-from llm import MODEL, extract_payslip
+from llm import extract_payslip, get_provider
 from redact import redact
 from schemas import Payslip
 
@@ -18,7 +18,7 @@ SYNTHETIC_DIR = Path("data/synthetic")
 
 def main():
     total_fields = len(Payslip.model_fields)
-    print(f"Model: {MODEL}\n")
+    print(f"Model: {get_provider().describe()}\n")
 
     for pdf_path in sorted(SYNTHETIC_DIR.glob("payslip_*.pdf")):
         truth_data = json.loads(pdf_path.with_suffix(".json").read_text(encoding="utf-8"))

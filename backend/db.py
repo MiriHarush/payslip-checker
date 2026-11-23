@@ -4,11 +4,14 @@ import os
 
 import psycopg
 
+from llm.base import EMBEDDING_DIMENSIONS
+
 DATABASE_URL = os.environ["DATABASE_URL"]
 
 # One row per chunk (a contract section). `text` is already redacted - no PII
-# is stored next to the embeddings. vector(768) is the pgvector column type.
-SCHEMA = """
+# is stored next to the embeddings. vector(N) is the pgvector column type; N comes from
+# EMBEDDING_DIMENSIONS and must match the embedding model.
+SCHEMA = f"""
 CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS chunks (
@@ -17,7 +20,7 @@ CREATE TABLE IF NOT EXISTS chunks (
     section_number INT NOT NULL,
     title          TEXT NOT NULL,
     text           TEXT NOT NULL,
-    embedding      vector(768) NOT NULL
+    embedding      vector({EMBEDDING_DIMENSIONS}) NOT NULL
 );
 
 -- Index for fast "nearest embeddings" search with cosine distance

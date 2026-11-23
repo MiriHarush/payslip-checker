@@ -49,7 +49,7 @@ protects that data, what the public demo allows, and what is **not** solved.
 - **Redaction of free text is never perfect.** A first name in the middle of a sentence will not
   be caught. This is why the public demo has no free-text input at all: the main protection is
   *not asking* for real data - not only hiding it.
-- **Local runs with real documents still send the redacted text to Google.** On the free tier,
-  Google may use it to improve its models. For real use, switch to a paid tier (which does not
-  train on the data) or to a local model - `backend/llm.py` is the only file that talks to the
-  provider, so switching is contained.
+- **Where your documents go in a local run depends on the model you connect.** With the default
+  (Gemini's free tier) the redacted text is sent to Google, which may use it to improve its models.
+  For real documents, connect a local model (for example with Ollama) and nothing leaves your
+  machine - see [MODELS.md](MODELS.md). The provider is configuration, not code.

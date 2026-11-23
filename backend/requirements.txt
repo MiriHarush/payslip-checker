@@ -3,8 +3,9 @@ uvicorn[standard]==0.34.0
 psycopg[binary]==3.2.3
 python-multipart==0.0.20  # file uploads in FastAPI
 
-# LLM
+# LLM providers (see llm/)
 google-genai==3.0.0
+openai==3.57.0
 
 # PDF text extraction
 pdfplumber==0.11.10
