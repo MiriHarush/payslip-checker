@@ -16,3 +16,6 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+
+# Eval set - regenerated from fixed seeds by scripts/run_evals.py
+backend/data/evals/

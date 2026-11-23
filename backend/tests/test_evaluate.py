@@ -35,3 +35,45 @@ def test_same_number_written_differently_is_equal():
     truth = load_truth()
     extracted = truth.model_copy(update={"gross_total": Decimal(f"{truth.gross_total}0")})
     assert compare_payslips(extracted, truth) == []
+
+
+# ------------------------------------------------- Miri: recall_by_error ---
+
+from evaluate import false_alarms, recall_by_error  # noqa: E402
+
+
+def test_recall_counts_caught_and_total():
+    results = [
+        {"planted_error": "low_pension", "failed_checks": ["pension_employer"]},
+        {"planted_error": "low_pension", "failed_checks": []},
+        {"planted_error": None, "failed_checks": []},
+    ]
+    assert recall_by_error(results) == {"low_pension": (1, 2)}
+
+
+def test_recall_needs_the_right_check():
+    """Another check failing doesn't count - the error must be caught by the check meant for it."""
+    results = [{"planted_error": "unpaid_overtime", "failed_checks": ["vacation_balance"]}]
+    assert recall_by_error(results) == {"unpaid_overtime": (0, 1)}
+
+
+def test_recall_several_error_types():
+    results = [
+        {"planted_error": "unpaid_overtime", "failed_checks": ["overtime_125"]},
+        {"planted_error": "sick_not_accrued", "failed_checks": ["sick_accrual"]},
+        {"planted_error": "unpaid_overtime", "failed_checks": ["overtime_125"]},
+    ]
+    assert recall_by_error(results) == {"unpaid_overtime": (2, 2), "sick_not_accrued": (1, 1)}
+
+
+def test_recall_with_no_planted_errors():
+    assert recall_by_error([{"planted_error": None, "failed_checks": []}]) == {}
+
+
+def test_false_alarms():
+    results = [
+        {"planted_error": None, "failed_checks": ["overtime_125"]},                      # 1 false alarm
+        {"planted_error": "low_pension", "failed_checks": ["pension_employer"]},         # expected - 0
+        {"planted_error": "low_pension", "failed_checks": ["pension_employer", "x"]},    # 1 extra
+    ]
+    assert false_alarms(results) == 2

@@ -29,29 +29,29 @@ def write_json(path: Path, data: dict):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Generate a synthetic contract + attendance + payslip")
-    parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--name", default="001", help="Suffix for the output files")
-    parser.add_argument("--month", type=int, default=10)
-    parser.add_argument("--year", type=int, default=2026)
-    parser.add_argument("--error", choices=sorted(PLANTED_ERRORS), help="Plant one mistake in the payslip")
-    args = parser.parse_args()
-
-    rng = random.Random(args.seed)
+def generate_case(
+    seed: int,
+    name: str,
+    out_dir: Path = OUT_DIR,
+    error: str | None = None,
+    month: int = 10,
+    year: int = 2026,
+) -> None:
+    """Write one employee's contract, attendance report and payslip (PDF + ground-truth JSON)."""
+    rng = random.Random(seed)
     fake = Faker("he_IL")
-    fake.seed_instance(args.seed)
+    fake.seed_instance(seed)
 
     # Same employee in all documents; the payslip follows the contract and the attendance
     identity = build_identity(fake, rng)
-    contract = build_contract(rng, args.year)
-    attendance = build_attendance(rng, args.month, args.year)
-    payslip = build_payslip(rng, args.month, args.year, contract, attendance, error=args.error)
+    contract = build_contract(rng, year)
+    attendance = build_attendance(rng, month, year)
+    payslip = build_payslip(rng, month, year, contract, attendance, error=error)
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    contract_path = OUT_DIR / f"contract_{args.name}"
-    attendance_path = OUT_DIR / f"attendance_{args.name}"
-    payslip_path = OUT_DIR / f"payslip_{args.name}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    contract_path = out_dir / f"contract_{name}"
+    attendance_path = out_dir / f"attendance_{name}"
+    payslip_path = out_dir / f"payslip_{name}"
 
     render_contract_pdf(contract, identity, contract_path.with_suffix(".pdf"))
     write_json(contract_path.with_suffix(".json"), {
@@ -70,9 +70,20 @@ def main():
     write_json(payslip_path.with_suffix(".json"), {
         "payslip": payslip.model_dump(mode="json"),
         "identity": identity.model_dump(),
-        "planted_error": args.error,  # None = a correct payslip
+        "planted_error": error,  # None = a correct payslip
     })
 
+
+def main():
+    parser = argparse.ArgumentParser(description="Generate a synthetic contract + attendance + payslip")
+    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--name", default="001", help="Suffix for the output files")
+    parser.add_argument("--month", type=int, default=10)
+    parser.add_argument("--year", type=int, default=2026)
+    parser.add_argument("--error", choices=sorted(PLANTED_ERRORS), help="Plant one mistake in the payslip")
+    args = parser.parse_args()
+
+    generate_case(args.seed, args.name, error=args.error, month=args.month, year=args.year)
     error_note = f" (planted error: {args.error})" if args.error else ""
     print(f"Wrote case {args.name}: contract, attendance, payslip{error_note}")
 
