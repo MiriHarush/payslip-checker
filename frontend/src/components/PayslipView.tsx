@@ -1,3 +1,4 @@
+import FindingsPanel from "@/components/FindingsPanel";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 import type { PayslipAnalysis } from "@/lib/types";
 
@@ -46,6 +47,8 @@ export default function PayslipView({ analysis }: { analysis: PayslipAnalysis })
           {formatNumber(p.tax_credit_points)} נקודות זיכוי
         </div>
       </div>
+
+      <FindingsPanel findings={analysis.findings} />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="ברוטו" value={formatMoney(p.gross_total)} />

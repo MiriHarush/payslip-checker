@@ -83,7 +83,7 @@ def test_chat_returns_answer_with_sources(monkeypatch):
 
     from schemas import ChatResponse, ChatSource
 
-    def fake_answer(conn, question, document):
+    def fake_answer(conn, question, document, get_analysis):
         return ChatResponse(
             answer=f"תשובה על {document}",
             sources=[ChatSource(document=document, section_number=6, title="ימי מחלה",
@@ -91,7 +91,7 @@ def test_chat_returns_answer_with_sources(monkeypatch):
         )
 
     monkeypatch.setattr(main, "connect", lambda: nullcontext(None))
-    monkeypatch.setattr(main.rag, "answer", fake_answer)
+    monkeypatch.setattr(main.assistant, "answer", fake_answer)
 
     response = client.post("/chat", json={"document": "contract_002", "question": "כמה ימי מחלה?"})
 
@@ -113,6 +113,7 @@ def test_list_samples():
 
 def test_analyze_sample_uses_cache(fake_llm, monkeypatch):
     monkeypatch.setattr(main, "_sample_cache", {})
+    monkeypatch.setattr(main, "extract_contract_and_attendance", fake_contract_and_attendance)
     first = client.post("/samples/001")
     second = client.post("/samples/001")
 
@@ -125,3 +126,28 @@ def test_unknown_sample_is_rejected(fake_llm):
     response = client.post("/samples/..%2F..%2Fetc%2Fpasswd")
     assert response.status_code == 404
     assert fake_llm == []
+
+
+def fake_contract_and_attendance(contract_pdf, attendance_pdf):
+    """Ground truth instead of the LLM, for sample 001."""
+    from schemas import AttendanceReport, ContractTerms
+
+    def read(kind: str) -> dict:
+        return json.loads((SYNTHETIC_DIR / f"{kind}_001.json").read_text(encoding="utf-8"))
+
+    return ContractTerms(**read("contract")["contract"]), AttendanceReport(**read("attendance")["attendance"])
+
+
+def test_sample_returns_all_findings(fake_llm, monkeypatch):
+    monkeypatch.setattr(main, "_sample_cache", {})
+    monkeypatch.setattr(main, "extract_contract_and_attendance", fake_contract_and_attendance)
+
+    findings = client.post("/samples/001").json()["findings"]
+
+    assert len(findings) == 6
+    assert all(f["ok"] for f in findings)  # sample 001 is a correct payslip
+
+
+def test_upload_runs_payslip_only_checks(fake_llm):
+    findings = upload("payslip.pdf", PDF_PATH.read_bytes()).json()["findings"]
+    assert [f["check"] for f in findings] == ["vacation_balance"]

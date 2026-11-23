@@ -48,10 +48,22 @@ export interface Payslip {
   sick_days_balance: string;
 }
 
+/** The result of one payslip check (backend/checks.py). */
+export interface Finding {
+  check: string; // e.g. "overtime_125"
+  title: string; // Hebrew, e.g. "שעות נוספות 125%"
+  ok: boolean;
+  expected: string; // what the payslip should show
+  actual: string; // what the payslip shows
+  unit: string; // "שעות", "ימים" or "₪"
+  sources: string[]; // where "expected" comes from
+}
+
 export interface PayslipAnalysis {
   payslip: Payslip;
   redacted_text: string; // exactly what was sent to the LLM
   hidden_fields: string[]; // e.g. ["[NAME_1]", "[ID_1]"]
+  findings: Finding[];
 }
 
 export interface ChatRequest {
@@ -70,5 +82,6 @@ export interface ChatSource {
 export interface ChatResponse {
   answer: string;
   sources: ChatSource[];
+  tools_used: string[]; // tools the LLM called, e.g. ["get_payslip_findings"]
 }
 

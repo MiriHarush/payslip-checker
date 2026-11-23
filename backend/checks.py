@@ -7,10 +7,8 @@ The LLM only explains the findings in words.
 
 from decimal import Decimal
 
-from pydantic import BaseModel
-
 from payroll import count_absences, monthly_overtime
-from schemas import AttendanceReport, ContractTerms, Payslip
+from schemas import AttendanceReport, ContractTerms, Finding, Payslip
 
 # Minimums from the law (see data/labor_law/basic_rules.txt)
 LAW_MONTHLY_SICK_DAYS = Decimal("1.5")
@@ -18,18 +16,6 @@ LAW_PENSION_EMPLOYER_PERCENT = Decimal("6.5")
 
 # Money is compared with a 1-agora tolerance, for rounding
 MONEY_TOLERANCE = Decimal("0.01")
-
-
-class Finding(BaseModel):
-    """The result of one check."""
-
-    check: str  # short id, e.g. "overtime_125"
-    title: str  # Hebrew title shown to the user
-    ok: bool
-    expected: Decimal  # what the payslip should show
-    actual: Decimal  # what the payslip shows
-    unit: str  # "שעות", "ימים" or "₪"
-    sources: list[str]  # where "expected" comes from, e.g. ["דוח נוכחות"]
 
 
 # ---------------------------------------------------------------- examples ---
@@ -133,6 +119,11 @@ def check_vacation_used(payslip: Payslip, attendance: AttendanceReport) -> Findi
 
 
 # -------------------------------------------------------------- run all ---
+
+
+def run_payslip_only_checks(payslip: Payslip) -> list[Finding]:
+    """The checks that need nothing but the payslip itself (when no contract or attendance was given)."""
+    return [check_vacation_balance(payslip)]
 
 
 def run_all_checks(payslip: Payslip, contract: ContractTerms, attendance: AttendanceReport) -> list[Finding]:

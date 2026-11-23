@@ -13,6 +13,7 @@ const source: ChatSource = {
 export const response: ChatResponse = {
   answer: "לפי סעיף 6 בחוזה, נצברים 1.5 ימי מחלה בחודש.",
   sources: [source],
+  tools_used: ["search_documents"],
 };
 
 export const request: ChatRequest = {
@@ -29,7 +30,7 @@ export const wrongSimilarity: ChatSource = { ...source, similarity: "0.77" };
 export const missingSection: ChatSource = { document: "x", title: "x", text: "x", similarity: 1 };
 
 // @ts-expect-error - sources is a list of ChatSource, not of strings
-export const wrongSources: ChatResponse = { answer: "x", sources: ["סעיף 6"] };
+export const wrongSources: ChatResponse = { answer: "x", sources: ["סעיף 6"], tools_used: [] };
 
 // @ts-expect-error - a request needs a question
 export const missingQuestion: ChatRequest = { document: "contract_002" };

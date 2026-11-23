@@ -6,11 +6,17 @@ import { askQuestion, listDocuments } from "@/lib/api";
 import type { ChatResponse } from "@/lib/types";
 
 const SUGGESTED_QUESTIONS = [
+  "יש בעיה בתלוש שלי?",
+  "שילמו לי את כל השעות הנוספות?",
   "כמה ימי מחלה מגיעים לי?",
-  "כמה ימי חופשה מגיעים לי בשנה?",
   "כמה זמן מראש צריך להודיע לפני התפטרות?",
-  "כמה המעסיק מפריש לפנסיה?",
 ];
+
+// What each tool did, in words the user understands
+const TOOL_LABELS: Record<string, string> = {
+  search_documents: "חיפוש בחוזה ובחוק",
+  get_payslip_findings: "בדיקות התלוש",
+};
 
 interface Message {
   question: string;
@@ -61,7 +67,7 @@ export default function ChatPage() {
       <div className="max-w-xl">
         <h1 className="text-4xl font-semibold tracking-tight">שאלות על החוזה</h1>
         <p className="mt-3 text-lg leading-8 text-stone-600">
-          שאלה חופשית על תנאי העבודה. כל תשובה מבוססת על סעיפים מהחוזה ומכללי דיני העבודה, עם הפניה למקור.
+          שאלה חופשית על התלוש ועל תנאי העבודה. התשובות מבוססות על בדיקות התלוש, על החוזה ועל כללי דיני העבודה.
         </p>
       </div>
 
@@ -118,6 +124,15 @@ export default function ChatPage() {
             {message.response && (
               <div className="max-w-[90%] space-y-4 rounded-2xl border border-stone-200 bg-white px-6 py-5">
                 <p className="leading-8">{message.response.answer}</p>
+                {message.response.tools_used.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {[...new Set(message.response.tools_used)].map((tool) => (
+                      <span key={tool} className="rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800">
+                        {TOOL_LABELS[tool] ?? tool}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <SourceList sources={message.response.sources} />
               </div>
             )}

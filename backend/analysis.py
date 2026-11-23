@@ -9,11 +9,11 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from checks import Finding, run_all_checks
+from checks import run_all_checks
 from extract import extract_text
 from llm import extract_attendance, extract_contract_terms, extract_payslip
 from redact import redact
-from schemas import AttendanceReport, ContractTerms, Payslip
+from schemas import AttendanceReport, ContractTerms, Finding, Payslip
 
 
 class CaseAnalysis(BaseModel):
@@ -38,3 +38,10 @@ def analyze_case(payslip_pdf: Path, contract_pdf: Path, attendance_pdf: Path) ->
         attendance=attendance,
         findings=run_all_checks(payslip, contract, attendance),
     )
+
+
+def extract_contract_and_attendance(contract_pdf: Path, attendance_pdf: Path) -> tuple[ContractTerms, AttendanceReport]:
+    """The two documents the payslip is checked against."""
+    contract = extract_contract_terms(read_redacted(contract_pdf))
+    attendance = extract_attendance(read_redacted(attendance_pdf))
+    return contract, attendance

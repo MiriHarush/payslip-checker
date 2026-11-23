@@ -105,6 +105,18 @@ class EmployeeIdentity(BaseModel):
     employer_address: str
 
 
+class Finding(BaseModel):
+    """The result of one check."""
+
+    check: str  # short id, e.g. "overtime_125"
+    title: str  # Hebrew title shown to the user
+    ok: bool
+    expected: Number  # what the payslip should show
+    actual: Number  # what the payslip shows
+    unit: str  # "שעות", "ימים" or "₪"
+    sources: list[str]  # where "expected" comes from, e.g. ["דוח נוכחות"]
+
+
 class PayslipAnalysis(BaseModel):
     """Response of POST /payslips."""
 
@@ -113,6 +125,8 @@ class PayslipAnalysis(BaseModel):
     redacted_text: str
     # Placeholders that were hidden, e.g. ["[NAME_1]", "[ID_1]"] - never the real values
     hidden_fields: list[str]
+    # Results of the payslip checks (more checks run when contract + attendance are known)
+    findings: list[Finding] = []
 
 
 class ChatRequest(BaseModel):
@@ -132,18 +146,13 @@ class ChatSource(BaseModel):
     similarity: float
 
 
-class ChatAnswer(BaseModel):
-    """What the LLM returns: the answer and which numbered sources it used."""
-
-    answer: str
-    source_ids: list[int]
-
-
 class ChatResponse(BaseModel):
     """Response of POST /chat."""
 
     answer: str
     sources: list[ChatSource]
+    # Tools the LLM called, e.g. ["search_documents", "get_payslip_findings"]
+    tools_used: list[str] = []
 
 
 class AttendanceDay(BaseModel):

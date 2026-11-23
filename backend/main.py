@@ -7,7 +7,9 @@ import psycopg
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 
-import rag
+import assistant
+from analysis import extract_contract_and_attendance
+from checks import run_all_checks, run_payslip_only_checks
 from db import DATABASE_URL, SCHEMA, connect
 from extract import extract_text
 from llm import extract_payslip
@@ -81,6 +83,8 @@ def analyze_pdf(content: bytes) -> PayslipAnalysis:
         payslip=payslip,
         redacted_text=redacted,
         hidden_fields=list(mapping),
+        # Only the payslip is known here - checks against other documents need them too
+        findings=run_payslip_only_checks(payslip),
     )
 
 
@@ -115,8 +119,21 @@ def analyze_sample(sample_id: str):
     if sample_id not in sample_ids():
         raise HTTPException(status_code=404, detail="Unknown sample")
     if sample_id not in _sample_cache:
-        content = (SAMPLES_DIR / f"payslip_{sample_id}.pdf").read_bytes()
-        _sample_cache[sample_id] = analyze_pdf(content)
+        analysis = analyze_pdf((SAMPLES_DIR / f"payslip_{sample_id}.pdf").read_bytes())
+        # Samples come with the employee's contract and attendance report: run every check
+        try:
+            contract, attendance = extract_contract_and_attendance(
+                SAMPLES_DIR / f"contract_{sample_id}.pdf",
+                SAMPLES_DIR / f"attendance_{sample_id}.pdf",
+            )
+        except Exception:
+            logger.exception("Extracting contract/attendance failed")
+            raise HTTPException(
+                status_code=502,
+                detail="Could not analyze the payslip right now, please try again",
+            )
+        analysis.findings = run_all_checks(analysis.payslip, contract, attendance)
+        _sample_cache[sample_id] = analysis
     return _sample_cache[sample_id]
 
 
@@ -132,10 +149,16 @@ def list_documents() -> list[str]:
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest):
-    """Answer a free question about a contract, citing the sections it is based on."""
+    """Answer a free question about an employee - from the contract, the law and the payslip checks."""
+    case_id = request.document.removeprefix("contract_")
+
+    def get_analysis() -> PayslipAnalysis | None:
+        # The employee's payslip, analyzed with all checks (cached after the first time)
+        return analyze_sample(case_id) if case_id in sample_ids() else None
+
     try:
         with connect() as conn:
-            return rag.answer(conn, request.question, request.document)
+            return assistant.answer(conn, request.question, request.document, get_analysis)
     except Exception:
         logger.exception("Chat failed")
         raise HTTPException(

@@ -8,13 +8,14 @@ import logging
 import os
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from google import genai
 from google.genai import errors, types
 
 from pydantic import BaseModel
 
-from schemas import AttendanceReport, ChatAnswer, ContractTerms, Payslip
+from schemas import AttendanceReport, ContractTerms, Payslip
 
 logger = logging.getLogger(__name__)
 
@@ -132,33 +133,52 @@ def embed_texts(texts: list[str], for_query: bool = False) -> list[list[float]]:
     return [embedding.values for embedding in response.embeddings]
 
 
-ANSWER_PROMPT = """You answer an employee's question about their employment terms.
+@dataclass
+class Tool:
+    """A Python function the LLM may ask us to run (tool calling)."""
 
-Rules:
-- Answer in simple, friendly Hebrew, in 1-3 sentences.
-- Use ONLY the numbered sources you are given. Never use outside knowledge.
-- Return in source_ids the numbers of the sources you actually used.
-- If the sources do not answer the question, say so honestly
-  ("לא מצאתי תשובה לכך בחוזה או בכללים שבידי") and return no source_ids.
-- If the contract and the law differ, say what each one says.
-- Never calculate amounts yourself.
-"""
+    name: str
+    description: str  # the LLM reads this to decide when to call the tool
+    parameters: dict  # JSON schema of the arguments
+    run: Callable[..., object]  # must return something JSON-serializable
 
 
-def answer_question(question: str, sources: list[str]) -> ChatAnswer:
-    """Ask the LLM to answer `question` using only the given source texts.
+MAX_TOOL_STEPS = 5
 
-    Sources are numbered from 1 in the prompt, so the model can cite them.
+
+def chat_with_tools(question: str, system_prompt: str, tools: list[Tool]) -> tuple[str, list[str]]:
+    """Let the LLM answer `question`, calling our tools as many times as it needs.
+
+    The loop: send the conversation -> if the LLM asks for tools, run them and
+    send back the results -> repeat until it answers in plain text.
+    Returns (answer, names of the tools that were called).
     """
-    numbered = "\n".join(f"[{i}] {text}" for i, text in enumerate(sources, start=1))
-    response = with_retry(lambda: get_client().models.generate_content(
-        model=MODEL,
-        contents=f"Sources:\n{numbered}\n\nQuestion: {question}",
-        config=types.GenerateContentConfig(
-            system_instruction=ANSWER_PROMPT,
-            response_mime_type="application/json",
-            response_schema=ChatAnswer,
-            temperature=0,
-        ),
-    ))
-    return ChatAnswer.model_validate_json(response.text)
+    by_name = {tool.name: tool for tool in tools}
+    config = types.GenerateContentConfig(
+        system_instruction=system_prompt,
+        tools=[types.Tool(function_declarations=[
+            types.FunctionDeclaration(name=t.name, description=t.description, parameters_json_schema=t.parameters)
+            for t in tools
+        ])],
+        temperature=0,
+    )
+    contents = [types.Content(role="user", parts=[types.Part.from_text(text=question)])]
+    tools_used: list[str] = []
+
+    for _ in range(MAX_TOOL_STEPS):
+        response = with_retry(lambda: get_client().models.generate_content(
+            model=MODEL, contents=contents, config=config,
+        ))
+        if not response.function_calls:
+            return response.text, tools_used
+
+        # Keep the LLM's request in the conversation, then add our tools' results
+        contents.append(response.candidates[0].content)
+        results = []
+        for call in response.function_calls:
+            tools_used.append(call.name)
+            result = by_name[call.name].run(**(call.args or {}))
+            results.append(types.Part.from_function_response(name=call.name, response={"result": result}))
+        contents.append(types.Content(role="user", parts=results))
+
+    raise RuntimeError(f"No answer after {MAX_TOOL_STEPS} tool steps")
