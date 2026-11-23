@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Heebo } from "next/font/google";
+import DemoBanner from "@/components/DemoBanner";
 import Header from "@/components/Header";
 import "./globals.css";
 
@@ -20,6 +21,7 @@ export default function RootLayout({
     // dir="rtl": the whole site reads right-to-left
     <html lang="he" dir="rtl">
       <body className={`${heebo.className} min-h-screen bg-stone-50 text-stone-900 antialiased`}>
+        <DemoBanner />
         <Header />
         <main className="mx-auto max-w-4xl px-6 py-12">{children}</main>
       </body>

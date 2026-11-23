@@ -84,3 +84,25 @@ def test_no_pii_left_in_payslip(pdf_path: Path):
     assert f"{Decimal(payslip['net_pay']):,.2f}" in redacted
     # And we can always get the original text back
     assert restore(redacted, mapping) == text
+
+
+# --------------------------------------------------- Miri: redact_contacts ---
+
+from redact import redact_contacts  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        pytest.param("טלפון 050-1234567", "טלפון [PHONE_1]", id="mobile_with_dash"),
+        pytest.param("טלפון 0501234567", "טלפון [PHONE_1]", id="mobile_no_dash"),
+        pytest.param("משרד 03-6123456", "משרד [PHONE_1]", id="landline"),
+        pytest.param("נייד +972-52-123-4567", "נייד [PHONE_1]", id="international"),
+        pytest.param("מייל dana.cohen@example.co.il", "מייל [EMAIL_1]", id="email"),
+        pytest.param("050-1234567 או dana@x.com", "[PHONE_1] או [EMAIL_1]", id="phone_and_email"),
+        pytest.param("050-1234567 ושוב 050-1234567", "[PHONE_1] ושוב [PHONE_1]", id="same_phone_same_placeholder"),
+        pytest.param("ברוטו 17,944.48 בתאריך 01/06/2014", "ברוטו 17,944.48 בתאריך 01/06/2014", id="numbers_kept"),
+    ],
+)
+def test_redact_contacts(text: str, expected: str):
+    assert redact_contacts(text, {}) == expected

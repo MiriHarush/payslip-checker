@@ -85,3 +85,9 @@ export interface ChatResponse {
   tools_used: string[]; // tools the LLM called, e.g. ["get_payslip_findings"]
 }
 
+
+/** GET /config - what this installation allows. */
+export interface AppConfig {
+  demo_mode: boolean; // public demo: synthetic samples only
+  demo_questions: string[]; // in demo mode, the only questions the chat accepts
+}

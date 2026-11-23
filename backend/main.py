@@ -1,7 +1,8 @@
 import io
 import logging
-from pathlib import Path
+import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import psycopg
 from fastapi import FastAPI, HTTPException, UploadFile
@@ -18,6 +19,10 @@ from schemas import ChatRequest, ChatResponse, PayslipAnalysis
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 
+# Public demo: only synthetic samples, no uploads. ON unless explicitly turned off
+# (secure by default - forgetting the setting when deploying keeps the site safe).
+DEMO_MODE = os.environ.get("DEMO_MODE", "true").strip().lower() != "false"
+
 logger = logging.getLogger(__name__)
 
 
@@ -31,6 +36,25 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Payslip Checker API", lifespan=lifespan)
+
+
+# In the public demo the chat takes only these questions - no free text, so no
+# visitor can type personal details. Free-text chat is for local runs only.
+DEMO_QUESTIONS = [
+    "יש בעיה בתלוש שלי?",
+    "שילמו לי את כל השעות הנוספות?",
+    "כמה ימי מחלה מגיעים לי, וכמה נצברו החודש?",
+    "המעסיק מפריש לפנסיה כמו שצריך?",
+    "כמה ימי חופשה מגיעים לי בשנה?",
+    "כמה זמן מראש צריך להודיע לפני התפטרות?",
+]
+_demo_answer_cache: dict[tuple[str, str], ChatResponse] = {}
+
+
+@app.get("/config")
+def get_config() -> dict:
+    """What the site should show: in the public demo, no uploads and only ready-made questions."""
+    return {"demo_mode": DEMO_MODE, "demo_questions": DEMO_QUESTIONS if DEMO_MODE else []}
 
 
 @app.get("/health")
@@ -90,7 +114,9 @@ def analyze_pdf(content: bytes) -> PayslipAnalysis:
 
 @app.post("/payslips", response_model=PayslipAnalysis)
 def analyze_payslip(file: UploadFile):
-    """Upload a payslip PDF -> structured payslip data."""
+    """Upload a payslip PDF -> structured payslip data. Disabled in the public demo."""
+    if DEMO_MODE:
+        raise HTTPException(status_code=403, detail="Uploads are disabled in the public demo")
     content = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="File too large (max 5 MB)")
@@ -156,12 +182,26 @@ def chat(request: ChatRequest):
         # The employee's payslip, analyzed with all checks (cached after the first time)
         return analyze_sample(case_id) if case_id in sample_ids() else None
 
+    if DEMO_MODE:
+        if request.document not in [f"contract_{i}" for i in sample_ids()]:
+            raise HTTPException(status_code=404, detail="Unknown sample")
+        if request.question not in DEMO_QUESTIONS:
+            raise HTTPException(status_code=403, detail="Free-text questions are available only in a local run")
+        cached = _demo_answer_cache.get((request.document, request.question))
+        if cached:
+            return cached
+
     try:
         with connect() as conn:
-            return assistant.answer(conn, request.question, request.document, get_analysis)
+            response = assistant.answer(conn, request.question, request.document, get_analysis)
     except Exception:
         logger.exception("Chat failed")
         raise HTTPException(
             status_code=502,
             detail="Could not answer right now, please try again",
         )
+
+    if DEMO_MODE:
+        # A fixed question about a fixed synthetic employee always has the same answer
+        _demo_answer_cache[(request.document, request.question)] = response
+    return response

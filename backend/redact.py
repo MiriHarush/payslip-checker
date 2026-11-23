@@ -35,6 +35,12 @@ REPEATING_PREFIXES = ("[NAME_", "[EMPLOYER_", "[ADDRESS_")
 # 9 digits in a row, not part of a longer number
 NINE_DIGITS = re.compile(r"(?<!\d)\d{9}(?!\d)")
 
+# Israeli phone numbers: 050-1234567, 03-6123456, +972-52-123-4567 (dashes/spaces optional)
+PHONE = re.compile(r"(?<!\d)(?:\+972[-\s]?|0)(?:[23489]|5\d|7\d)[-\s]?\d{3}[-\s]?\d{4}(?!\d)")
+
+# Email addresses: name@example.co.il
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
 
 def is_valid_israeli_id(id_number: str) -> bool:
     """Return True if `id_number` is a 9-digit Israeli ID with a valid check digit.
@@ -136,11 +142,29 @@ def redact_ids(text: str, mapping: dict[str, str]) -> str:
     return text
 
 
+def redact_contacts(text: str, mapping: dict[str, str]) -> str:
+    """Layer 3: hide phone numbers and email addresses, wherever they appear.
+
+    Mostly for free-text chat questions ("you can reach me at 050-1234567").
+
+        redact_contacts("טלפון 050-1234567", {})       -> "טלפון [PHONE_1]"
+        redact_contacts("מייל dana@example.com", {})  -> "מייל [EMAIL_1]"
+    """
+    #def redact_contacts(text: str, mapping: dict[str, str]) -> str:
+    """...התיעוד נשאר..."""
+    for pattern, kind in [(PHONE, "PHONE"), (EMAIL, "EMAIL")]:
+        for match in pattern.finditer(text):
+            value = match.group()
+            text = text.replace(value, get_placeholder(mapping, kind, value))
+    return text
+
+
 def redact(text: str) -> tuple[str, dict[str, str]]:
     """Hide all PII in `text`. Returns (redacted_text, placeholder -> original)."""
     mapping: dict[str, str] = {}
     text = redact_labeled_lines(text, mapping)
     text = redact_ids(text, mapping)
+    text = redact_contacts(text, mapping)
     return text, mapping
 
 

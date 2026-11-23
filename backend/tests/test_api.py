@@ -14,6 +14,12 @@ PDF_PATH = SYNTHETIC_DIR / "payslip_001.pdf"
 client = TestClient(main.app)
 
 
+@pytest.fixture(autouse=True)
+def local_mode(monkeypatch):
+    """Most tests exercise uploads, so run them as a local (non-demo) install."""
+    monkeypatch.setattr(main, "DEMO_MODE", False)
+
+
 def load_truth() -> Payslip:
     data = json.loads(PDF_PATH.with_suffix(".json").read_text(encoding="utf-8"))
     return Payslip(**data["payslip"])
@@ -151,3 +157,58 @@ def test_sample_returns_all_findings(fake_llm, monkeypatch):
 def test_upload_runs_payslip_only_checks(fake_llm):
     findings = upload("payslip.pdf", PDF_PATH.read_bytes()).json()["findings"]
     assert [f["check"] for f in findings] == ["vacation_balance"]
+
+
+def test_demo_mode_blocks_uploads(fake_llm, monkeypatch):
+    monkeypatch.setattr(main, "DEMO_MODE", True)
+    response = upload("payslip.pdf", PDF_PATH.read_bytes())
+
+    assert response.status_code == 403
+    assert fake_llm == []  # nothing was sent to the LLM
+
+
+def test_config_reports_demo_mode(monkeypatch):
+    monkeypatch.setattr(main, "DEMO_MODE", True)
+    assert client.get("/config").json()["demo_mode"] is True
+
+
+def test_demo_mode_is_on_by_default(monkeypatch):
+    """Without the env variable, the server must start in demo mode."""
+    import importlib
+
+    monkeypatch.delenv("DEMO_MODE", raising=False)
+    assert importlib.reload(main).DEMO_MODE is True
+
+
+def test_demo_chat_rejects_free_text(monkeypatch):
+    monkeypatch.setattr(main, "DEMO_MODE", True)
+    response = client.post("/chat", json={"document": "contract_001", "question": "אני רינה, ת״ז 123456782..."})
+    assert response.status_code == 403
+
+
+def test_demo_chat_answers_ready_question_once(monkeypatch):
+    """A ready-made question is answered once, then served from the cache (no LLM call)."""
+    from contextlib import nullcontext
+
+    from schemas import ChatResponse
+
+    monkeypatch.setattr(main, "DEMO_MODE", True)
+    monkeypatch.setattr(main, "_demo_answer_cache", {})
+    monkeypatch.setattr(main, "connect", lambda: nullcontext(None))
+    calls = []
+
+    def fake_answer(conn, question, document, get_analysis):
+        calls.append(question)
+        return ChatResponse(answer="תשובה", sources=[], tools_used=[])
+
+    monkeypatch.setattr(main.assistant, "answer", fake_answer)
+    body = {"document": "contract_001", "question": main.DEMO_QUESTIONS[0]}
+
+    assert client.post("/chat", json=body).status_code == 200
+    assert client.post("/chat", json=body).status_code == 200
+    assert len(calls) == 1
+
+
+def test_config_lists_demo_questions(monkeypatch):
+    monkeypatch.setattr(main, "DEMO_MODE", True)
+    assert client.get("/config").json()["demo_questions"] == main.DEMO_QUESTIONS

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import PayslipView from "@/components/PayslipView";
 import { analyzePayslip, analyzeSample, listSamples } from "@/lib/api";
+import { GITHUB_URL } from "@/lib/constants";
+import { useConfig } from "@/lib/useConfig";
 import type { PayslipAnalysis } from "@/lib/types";
 
 export default function UploadPage() {
@@ -10,6 +12,7 @@ export default function UploadPage() {
   const [analysis, setAnalysis] = useState<PayslipAnalysis | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { demo_mode } = useConfig();
 
   useEffect(() => {
     listSamples().then(setSamples).catch(() => setSamples([]));
@@ -62,12 +65,30 @@ export default function UploadPage() {
           </div>
         </div>
 
-        <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-center transition hover:border-teal-700">
-          <span className="font-medium">העלאת תלוש</span>
-          <span className="mt-1 text-sm text-stone-500">קובץ PDF עד 5MB</span>
-          <span className="mt-4 rounded-full bg-teal-700 px-5 py-2 text-sm text-white">בחירת קובץ</span>
-          <input type="file" accept="application/pdf" className="hidden" onChange={onFileChosen} disabled={loading} />
-        </label>
+        {demo_mode ? (
+          <div className="rounded-2xl border border-stone-200 bg-white p-6">
+            <h2 className="font-medium">רוצים לבדוק תלוש אמיתי?</h2>
+            <p className="mt-1 text-sm leading-6 text-stone-500">
+              כדי לשמור על פרטיות, באתר ההדגמה אי אפשר להעלות מסמכים. אפשר להוריד את הפרויקט ולהריץ אותו על
+              המחשב, עם מודל שפה שתבחרו, כך שהמסמכים לא יוצאים מהמחשב.
+            </p>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-block rounded-full border border-stone-200 px-4 py-2 text-sm transition hover:border-teal-700 hover:text-teal-700"
+            >
+              הקוד ב-GitHub
+            </a>
+          </div>
+        ) : (
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-center transition hover:border-teal-700">
+            <span className="font-medium">העלאת תלוש</span>
+            <span className="mt-1 text-sm text-stone-500">קובץ PDF עד 5MB</span>
+            <span className="mt-4 rounded-full bg-teal-700 px-5 py-2 text-sm text-white">בחירת קובץ</span>
+            <input type="file" accept="application/pdf" className="hidden" onChange={onFileChosen} disabled={loading} />
+          </label>
+        )}
       </div>
 
       {loading && (

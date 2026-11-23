@@ -1,9 +1,10 @@
 // All calls to the backend. "/api/..." is forwarded to FastAPI (see next.config.ts).
-import type { ChatRequest, ChatResponse, PayslipAnalysis } from "./types";
+import type { AppConfig, ChatRequest, ChatResponse, PayslipAnalysis } from "./types";
 
 // The backend's error codes, as messages for the user
 const ERROR_MESSAGES: Record<number, string> = {
   400: "אפשר להעלות רק קובץ PDF של תלוש שכר.",
+  403: "באתר ההדגמה האפשרות הזו סגורה, כדי לשמור על פרטיות. היא זמינה בהרצה מקומית.",
   404: "הקובץ המבוקש לא נמצא.",
   413: "הקובץ גדול מדי. הגודל המרבי הוא 5MB.",
   422: "לא נמצא טקסט בקובץ. תלושים סרוקים עדיין לא נתמכים.",
@@ -42,4 +43,8 @@ export function askQuestion(chatRequest: ChatRequest): Promise<ChatResponse> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(chatRequest),
   });
+}
+
+export function getConfig(): Promise<AppConfig> {
+  return request<AppConfig>("/config");
 }

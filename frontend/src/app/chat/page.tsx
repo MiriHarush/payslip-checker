@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import SourceList from "@/components/SourceList";
 import { askQuestion, listDocuments } from "@/lib/api";
+import { GITHUB_URL } from "@/lib/constants";
+import { useConfig } from "@/lib/useConfig";
 import type { ChatResponse } from "@/lib/types";
 
 const SUGGESTED_QUESTIONS = [
@@ -30,6 +32,9 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const { demo_mode, demo_questions } = useConfig();
+  // In the public demo only the ready-made questions exist - no free text at all
+  const questions = demo_mode ? demo_questions : SUGGESTED_QUESTIONS;
 
   useEffect(() => {
     listDocuments()
@@ -67,7 +72,9 @@ export default function ChatPage() {
       <div className="max-w-xl">
         <h1 className="text-4xl font-semibold tracking-tight">שאלות על החוזה</h1>
         <p className="mt-3 text-lg leading-8 text-stone-600">
-          שאלה חופשית על התלוש ועל תנאי העבודה. התשובות מבוססות על בדיקות התלוש, על החוזה ועל כללי דיני העבודה.
+          {demo_mode
+            ? "בוחרים עובד ושאלה, והמערכת עונה מתוך בדיקות התלוש, החוזה וכללי דיני העבודה."
+            : "שאלה חופשית על התלוש ועל תנאי העבודה. התשובות מבוססות על בדיקות התלוש, על החוזה ועל כללי דיני העבודה."}
         </p>
       </div>
 
@@ -89,20 +96,31 @@ export default function ChatPage() {
       </div>
 
       <div className="space-y-6">
-        {messages.length === 0 && (
+        {(demo_mode || messages.length === 0) && (
           <div className="rounded-2xl border border-stone-200 bg-white p-6">
-            <h2 className="font-medium">אפשר להתחיל מאחת השאלות האלה</h2>
+            <h2 className="font-medium">{demo_mode ? "שאלות לדוגמה" : "אפשר להתחיל מאחת השאלות האלה"}</h2>
             <div className="mt-4 flex flex-wrap gap-2">
-              {SUGGESTED_QUESTIONS.map((question) => (
+              {questions.map((question) => (
                 <button
                   key={question}
                   onClick={() => ask(question)}
-                  className="rounded-full bg-stone-100 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-200"
+                  disabled={loading}
+                  className="rounded-full bg-stone-100 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-200 disabled:opacity-40"
                 >
                   {question}
                 </button>
               ))}
             </div>
+            {demo_mode && (
+              <p className="mt-4 text-sm leading-6 text-stone-500">
+                באתר ההדגמה אין שאלות חופשיות, כדי שאף אחד לא יקליד בטעות מידע אישי. שאלות חופשיות זמינות בהרצה
+                מקומית של{" "}
+                <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="underline hover:text-teal-700">
+                  הפרויקט
+                </a>
+                .
+              </p>
+            )}
           </div>
         )}
 
@@ -140,28 +158,30 @@ export default function ChatPage() {
         ))}
       </div>
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          ask(input);
-        }}
-        className="sticky bottom-6 flex gap-2 rounded-2xl border border-stone-200 bg-white p-2 shadow-sm"
-      >
-        <input
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder="למשל: מתי משלמים את המשכורת?"
-          maxLength={500}
-          className="flex-1 bg-transparent px-4 outline-none placeholder:text-stone-400"
-        />
-        <button
-          type="submit"
-          disabled={loading || !input.trim()}
-          className="rounded-xl bg-teal-700 px-5 py-2 text-sm text-white transition disabled:opacity-40"
+      {!demo_mode && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            ask(input);
+          }}
+          className="sticky bottom-6 flex gap-2 rounded-2xl border border-stone-200 bg-white p-2 shadow-sm"
         >
-          שליחה
-        </button>
-      </form>
+          <input
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            placeholder="למשל: מתי משלמים את המשכורת?"
+            maxLength={500}
+            className="flex-1 bg-transparent px-4 outline-none placeholder:text-stone-400"
+          />
+          <button
+            type="submit"
+            disabled={loading || !input.trim()}
+            className="rounded-xl bg-teal-700 px-5 py-2 text-sm text-white transition disabled:opacity-40"
+          >
+            שליחה
+          </button>
+        </form>
+      )}
     </div>
   );
 }
