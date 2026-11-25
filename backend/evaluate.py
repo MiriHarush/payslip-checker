@@ -16,6 +16,10 @@ CATCHES = {
     "low_pension": "pension_employer",
     "vacation_balance_error": "vacation_balance",
     "extra_vacation_day": "vacation_used",
+    "unpaid_overtime_1h": "overtime_125",
+    "pension_slightly_low": "pension_employer",
+    "vacation_accrual_low": "vacation_accrual",    # no such check yet - let's see what happens
+    "overtime_no_premium": "overtime_amounts",     # no such check yet
 }
 
 

@@ -1,0 +1,243 @@
+{
+  "model": "gemini / gemini-3.5-flash-lite",
+  "set": "hard",
+  "date": "2026-11-25T08:16",
+  "cases": [
+    {
+      "case": "h001",
+      "planted_error": null,
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 8.0
+    },
+    {
+      "case": "h002",
+      "planted_error": null,
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 14.4
+    },
+    {
+      "case": "h003",
+      "planted_error": null,
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 9.8
+    },
+    {
+      "case": "h004",
+      "planted_error": null,
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 6.9
+    },
+    {
+      "case": "h301",
+      "planted_error": "overtime_no_premium",
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 38.8
+    },
+    {
+      "case": "h302",
+      "planted_error": "overtime_no_premium",
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 66.3
+    },
+    {
+      "case": "h303",
+      "planted_error": "overtime_no_premium",
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 16.8
+    },
+    {
+      "case": "h304",
+      "planted_error": "overtime_no_premium",
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 24.5
+    },
+    {
+      "case": "h305",
+      "planted_error": "pension_slightly_low",
+      "failed_checks": [
+        "pension_employer"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 15.9
+    },
+    {
+      "case": "h306",
+      "planted_error": "pension_slightly_low",
+      "failed_checks": [
+        "pension_employer"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 44.1
+    },
+    {
+      "case": "h307",
+      "planted_error": "pension_slightly_low",
+      "failed_checks": [
+        "pension_employer"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 14.5
+    },
+    {
+      "case": "h308",
+      "planted_error": "pension_slightly_low",
+      "failed_checks": [
+        "pension_employer"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 13.1
+    },
+    {
+      "case": "h309",
+      "planted_error": "unpaid_overtime_1h",
+      "failed_checks": [
+        "overtime_125"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 12.6
+    },
+    {
+      "case": "h310",
+      "planted_error": "unpaid_overtime_1h",
+      "failed_checks": [
+        "overtime_125"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 6.6
+    },
+    {
+      "case": "h311",
+      "planted_error": "unpaid_overtime_1h",
+      "failed_checks": [
+        "overtime_125"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 87.2
+    },
+    {
+      "case": "h312",
+      "planted_error": "unpaid_overtime_1h",
+      "failed_checks": [
+        "overtime_125"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 23.5
+    },
+    {
+      "case": "h313",
+      "planted_error": "vacation_accrual_low",
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 74.3
+    },
+    {
+      "case": "h314",
+      "planted_error": "vacation_accrual_low",
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 32.4
+    },
+    {
+      "case": "h315",
+      "planted_error": "vacation_accrual_low",
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 21.3
+    },
+    {
+      "case": "h316",
+      "planted_error": "vacation_accrual_low",
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 17.1
+    }
+  ],
+  "summary": {
+    "cases": 20,
+    "failed_runs": 0,
+    "extraction": {
+      "payslip_fields_correct": "640/640",
+      "contract_fields_correct": "200/200",
+      "attendance_rows_correct": "420/420"
+    },
+    "detection": {
+      "planted_errors_caught": "8/16",
+      "by_error": {
+        "overtime_no_premium": "0/4",
+        "pension_slightly_low": "4/4",
+        "unpaid_overtime_1h": "4/4",
+        "vacation_accrual_low": "0/4"
+      },
+      "false_alarms": 0
+    },
+    "avg_seconds_per_case": 27.4
+  }
+}

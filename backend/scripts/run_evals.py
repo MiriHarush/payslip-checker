@@ -25,18 +25,39 @@ from scripts.generate_payslip import PLANTED_ERRORS
 EVAL_DIR = Path("data/evals")
 RESULTS_DIR = Path("data/eval_results")
 
-CORRECT_CASES = 10
-CASES_PER_ERROR = 4  # x 5 error types = 20 cases with a planted error
+# Two fixed sets. Never change a set after publishing results - add a new one instead,
+# otherwise old and new numbers are not comparable.
+EVAL_SETS = {
+    # The basic set: clear mistakes (e.g. 5 overtime hours paid instead of 9)
+    "basic": {
+        "correct": 10,
+        "correct_first_seed": 100,
+        "first_seed": 200,
+        "errors": ["extra_vacation_day", "low_pension", "sick_not_accrued",
+                   "unpaid_overtime", "vacation_balance_error"],
+    },
+    # The hard set: small differences, and mistakes the first checks didn't look for
+    "hard": {
+        "correct": 4,
+        "correct_first_seed": 400,
+        "first_seed": 300,
+        "errors": ["overtime_no_premium", "pension_slightly_low",
+                   "unpaid_overtime_1h", "vacation_accrual_low"],
+    },
+}
+CASES_PER_ERROR = 4
 
 
-def eval_set() -> list[tuple[int, str, str | None]]:
+def eval_set(set_name: str) -> list[tuple[int, str, str | None]]:
     """(seed, name, planted error) for every case - fixed, so runs are comparable."""
-    cases = [(100 + i, f"e{i:03d}", None) for i in range(1, CORRECT_CASES + 1)]
-    seed = 200
-    for error in sorted(PLANTED_ERRORS):
+    spec = EVAL_SETS[set_name]
+    prefix = "e" if set_name == "basic" else "h"
+    cases = [(spec["correct_first_seed"] + i, f"{prefix}{i:03d}", None) for i in range(1, spec["correct"] + 1)]
+    seed = spec["first_seed"]
+    for error in spec["errors"]:
         for _ in range(CASES_PER_ERROR):
             seed += 1
-            cases.append((seed, f"e{seed:03d}", error))
+            cases.append((seed, f"{prefix}{seed:03d}", error))
     return cases
 
 
@@ -107,6 +128,7 @@ def save(out: Path, data: dict) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description="Run the end-to-end evals")
+    parser.add_argument("--set", default="basic", choices=sorted(EVAL_SETS), help="Which eval set to run")
     parser.add_argument("--limit", type=int, help="Only the first N cases")
     parser.add_argument("--summarize", type=Path, help="Only (re)compute the summary of a saved results file")
     args = parser.parse_args()
@@ -118,13 +140,13 @@ def main():
         print(f"Model: {data['model']}\n" + json.dumps(data["summary"], indent=2, ensure_ascii=False))
         return
 
-    cases = eval_set()
+    cases = eval_set(args.set)
     ensure_eval_set(cases)
     if args.limit:
         cases = cases[: args.limit]
 
     model = get_provider().describe()
-    print(f"Model: {model}   Cases: {len(cases)}\n", flush=True)
+    print(f"Model: {model}   Set: {args.set}   Cases: {len(cases)}\n", flush=True)
 
     results = []
     for _, name, planted_error in cases:
@@ -139,8 +161,8 @@ def main():
 
     # Save the raw results first - the summary can always be recomputed from them
     slug = re.sub(r"[^a-z0-9.]+", "-", model.lower()).strip("-")
-    out = RESULTS_DIR / f"{slug}.json"
-    data = {"model": model, "date": datetime.now().isoformat(timespec="minutes"), "cases": results}
+    out = RESULTS_DIR / f"{args.set}-{slug}.json"
+    data = {"model": model, "set": args.set, "date": datetime.now().isoformat(timespec="minutes"), "cases": results}
     save(out, data)
     print(f"\nSaved {out}")
 

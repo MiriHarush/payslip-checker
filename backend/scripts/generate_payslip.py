@@ -69,6 +69,11 @@ PLANTED_ERRORS = {
     "low_pension": "המעסיק הפריש לפנסיה 5% במקום האחוז שבחוזה",
     "vacation_balance_error": "יתרת החופשה לא תואמת את החישוב (חסר יום)",
     "extra_vacation_day": "בתלוש נוכה יום חופשה אחד יותר ממה שמופיע בדוח הנוכחות",
+    # Harder ones (Day 6): small differences, and mistakes no check looked for yet
+    "unpaid_overtime_1h": "שולמה שעה נוספת אחת (125%) פחות ממה שבדוח הנוכחות",
+    "pension_slightly_low": "הפרשת המעסיק לפנסיה נמוכה ב-0.1% מהאחוז שבחוזה",
+    "vacation_accrual_low": "צבירת ימי החופשה החודשית נמוכה ממה שהחוזה קובע",
+    "overtime_no_premium": "השעות הנוספות שולמו לפי שכר שעה רגיל, בלי תוספת 25%/50%",
 }
 
 
@@ -96,18 +101,27 @@ def build_payslip(
 
     if error == "unpaid_overtime":
         ot125_hours = max(ot125_hours - Decimal(rng.randint(2, 4)), Decimal("0"))
+    if error == "unpaid_overtime_1h":
+        ot125_hours = max(ot125_hours - 1, Decimal("0"))
     if error == "extra_vacation_day":
         vacation_used += 1
 
-    ot125_amount = money(ot125_hours * hourly_rate * Decimal("1.25"))
-    ot150_amount = money(ot150_hours * hourly_rate * Decimal("1.50"))
+    premium_125, premium_150 = Decimal("1.25"), Decimal("1.50")
+    if error == "overtime_no_premium":
+        premium_125 = premium_150 = Decimal("1")
+    ot125_amount = money(ot125_hours * hourly_rate * premium_125)
+    ot150_amount = money(ot150_hours * hourly_rate * premium_150)
     travel = contract.travel_allowance
 
     gross = base_salary + ot125_amount + ot150_amount + travel
 
     # Pension is calculated on base salary only (no overtime / travel)
     pensionable_salary = base_salary
-    employer_percent = Decimal("5") if error == "low_pension" else contract.pension_employer_percent
+    employer_percent = contract.pension_employer_percent
+    if error == "low_pension":
+        employer_percent = Decimal("5")
+    if error == "pension_slightly_low":
+        employer_percent -= Decimal("0.1")
     pension_employee = money(pensionable_salary * contract.pension_employee_percent / 100)
     pension_employer = money(pensionable_salary * employer_percent / 100)
     severance_employer = money(pensionable_salary * contract.severance_percent / 100)
@@ -120,6 +134,8 @@ def build_payslip(
 
     # Leave accrual comes from the contract
     vacation_accrued = money(contract.annual_vacation_days / 12)
+    if error == "vacation_accrual_low":
+        vacation_accrued -= Decimal("0.25")
     sick_accrued = contract.monthly_sick_days
     if error == "sick_not_accrued":
         # A common mistake: the law's 1.5 instead of the contract's better terms
