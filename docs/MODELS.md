@@ -30,23 +30,38 @@ only the address, model names and key change.
 
 This is the recommended setup for checking **real** documents.
 
-1. Install [Ollama](https://ollama.com) and pull a chat model and an embedding model:
+**Hardware:** a 7B chat model needs about 5-6 GB of memory on top of Docker - plan for
+16 GB RAM or more, ideally with a GPU. On a typical 8 GB laptop it will be very slow; smaller
+models run, but are weak at Hebrew and exact extraction.
+
+1. Install [Ollama](https://ollama.com) and pull a chat model and a **multilingual** embedding model
+   (the documents are in Hebrew - English-only embedding models search them poorly):
    ```bash
    ollama pull qwen2.5:7b
-   ollama pull nomic-embed-text
+   ollama pull bge-m3
    ```
 2. In `.env`:
    ```env
    LLM_PROVIDER=openai-compatible
    LLM_BASE_URL=http://host.docker.internal:11434/v1   # Ollama on your computer, seen from Docker
    LLM_MODEL=qwen2.5:7b
-   LLM_EMBEDDING_MODEL=nomic-embed-text
-   EMBEDDING_DIMENSIONS=768                            # nomic-embed-text returns 768 numbers
-   DEMO_MODE=false                                     # allow uploads on your own machine
+   LLM_EMBEDDING_MODEL=bge-m3
+   EMBEDDING_DIMENSIONS=1024                           # bge-m3 returns 1024 numbers
+   DEMO_MODE=false                                     # allow uploads and free questions
+   ```
+3. Rebuild the search index for the new embedding size (see below):
+   ```bash
+   docker compose up -d
+   docker compose run --rm backend python -m scripts.index_documents --reset
    ```
 
-Smaller local models are weaker at Hebrew and at exact extraction. Run the evals
-(`python -m scripts.check_cases`) to measure how well your model does before trusting it.
+These local models were **not** evaluated as part of this project. Before trusting any model,
+measure it on the same synthetic cases:
+
+```bash
+docker compose run --rm backend python -m scripts.run_evals --set basic
+docker compose run --rm backend python -m scripts.run_evals --set hard
+```
 
 ### OpenAI (GPT)
 
