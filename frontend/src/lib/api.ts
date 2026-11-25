@@ -1,5 +1,5 @@
 // All calls to the backend. "/api/..." is forwarded to FastAPI (see next.config.ts).
-import type { AppConfig, ChatRequest, ChatResponse, PayslipAnalysis } from "./types";
+import type { AppConfig, ChatRequest, ChatResponse, PayslipAnalysis, SampleEmployee } from "./types";
 
 // The backend's error codes, as messages for the user
 const ERROR_MESSAGES: Record<number, string> = {
@@ -8,7 +8,10 @@ const ERROR_MESSAGES: Record<number, string> = {
   404: "הקובץ המבוקש לא נמצא.",
   413: "הקובץ גדול מדי. הגודל המרבי הוא 5MB.",
   422: "לא נמצא טקסט בקובץ. תלושים סרוקים עדיין לא נתמכים.",
+  // 500/504: the analysis took too long - usually the language model is overloaded
+  500: "שירות הניתוח עמוס כרגע. כדאי לנסות שוב בעוד דקה.",
   502: "שירות הניתוח לא זמין כרגע. כדאי לנסות שוב בעוד רגע.",
+  504: "שירות הניתוח עמוס כרגע. כדאי לנסות שוב בעוד דקה.",
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -19,8 +22,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export function listSamples(): Promise<string[]> {
-  return request<string[]>("/samples");
+export function listSamples(): Promise<SampleEmployee[]> {
+  return request<SampleEmployee[]>("/samples");
 }
 
 export function analyzeSample(sampleId: string): Promise<PayslipAnalysis> {

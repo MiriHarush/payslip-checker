@@ -91,3 +91,11 @@ export interface AppConfig {
   demo_mode: boolean; // public demo: synthetic samples only
   demo_questions: string[]; // in demo mode, the only questions the chat accepts
 }
+
+/** GET /samples - a synthetic demo employee, as shown on its card. */
+export interface SampleEmployee {
+  id: string; // "001" - its documents are contract_001, payslip_001...
+  first_name: string; // made up
+  seniority_years: number;
+  base_salary: string;
+}

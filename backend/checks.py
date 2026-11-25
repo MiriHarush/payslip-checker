@@ -5,7 +5,7 @@ Each one checks ONE thing and returns a Finding: ok, or a gap with the numbers.
 The LLM only explains the findings in words.
 """
 
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from payroll import count_absences, monthly_overtime
 from schemas import AttendanceReport, ContractTerms, Finding, Payslip
@@ -14,8 +14,15 @@ from schemas import AttendanceReport, ContractTerms, Finding, Payslip
 LAW_MONTHLY_SICK_DAYS = Decimal("1.5")
 LAW_PENSION_EMPLOYER_PERCENT = Decimal("6.5")
 
+LAW_ANNUAL_VACATION_DAYS = Decimal("12")  # 5-day week, first years - the minimum
+
 # Money is compared with a 1-agora tolerance, for rounding
 MONEY_TOLERANCE = Decimal("0.01")
+
+
+def round2(value: Decimal) -> Decimal:
+    """Round to 2 decimal places, the way payslips do (0.005 rounds up)."""
+    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 # ---------------------------------------------------------------- examples ---
@@ -85,6 +92,28 @@ def check_vacation_balance(payslip: Payslip) -> Finding:
     )
 
 
+def check_overtime_amounts(payslip: Payslip) -> Finding:
+    """The overtime money: hours x hourly rate x 125% / 150%.
+
+    check_overtime_125/150 compare the HOURS - this one compares what was PAID for them.
+    Added after the hard evals: overtime paid without the premium passed every other check.
+    """
+    expected = (
+        round2(payslip.overtime_125_hours * payslip.hourly_rate * Decimal("1.25"))
+        + round2(payslip.overtime_150_hours * payslip.hourly_rate * Decimal("1.50"))
+    )
+    actual = payslip.overtime_125_amount + payslip.overtime_150_amount
+    return Finding(
+        check="overtime_amounts",
+        title="תשלום על שעות נוספות",
+        ok=abs(actual - expected) <= MONEY_TOLERANCE,
+        expected=expected,
+        actual=actual,
+        unit="₪",
+        sources=["חוק שעות עבודה ומנוחה"],
+    )
+
+
 # ------------------------------------------------------- written by Miri ---
 
 
@@ -126,12 +155,32 @@ def run_payslip_only_checks(payslip: Payslip) -> list[Finding]:
     return [check_vacation_balance(payslip)]
 
 
+def check_vacation_accrual(payslip: Payslip, contract: ContractTerms) -> Finding:
+    """Vacation days accrued this month = the contract's yearly days / 12,
+    but never less than the law's 12 days a year.
+
+    Added after the hard evals: a too-low accrual passed check_vacation_balance,
+    because the balance still added up.
+    """
+    expected = round2(max(contract.annual_vacation_days, LAW_ANNUAL_VACATION_DAYS) / 12)
+    return Finding(
+        check="vacation_accrual",
+        title="צבירת ימי חופשה",
+        ok=payslip.vacation_days_accrued == expected,
+        expected=expected,
+        actual=payslip.vacation_days_accrued,
+        unit="ימים",
+        sources=["חוק חופשה שנתית", "החוזה"], 
+    )
+
 def run_all_checks(payslip: Payslip, contract: ContractTerms, attendance: AttendanceReport) -> list[Finding]:
     return [
         check_overtime_125(payslip, attendance),
         check_overtime_150(payslip, attendance),
+        check_overtime_amounts(payslip),
         check_vacation_used(payslip, attendance),
         check_vacation_balance(payslip),
+        check_vacation_accrual(payslip, contract),
         check_sick_accrual(payslip, contract),
         check_pension_employer(payslip, contract),
     ]

@@ -114,7 +114,10 @@ def test_chat_rejects_empty_question():
 def test_list_samples():
     response = client.get("/samples")
     assert response.status_code == 200
-    assert "001" in response.json()
+    first = response.json()[0]
+    assert first["id"] == "001"
+    assert first["first_name"]  # a synthetic name for the card
+    assert first["seniority_years"] >= 0
 
 
 def test_analyze_sample_uses_cache(fake_llm, monkeypatch):
@@ -150,7 +153,7 @@ def test_sample_returns_all_findings(fake_llm, monkeypatch):
 
     findings = client.post("/samples/001").json()["findings"]
 
-    assert len(findings) == 6
+    assert len(findings) == 8  # every check in run_all_checks
     assert all(f["ok"] for f in findings)  # sample 001 is a correct payslip
 
 

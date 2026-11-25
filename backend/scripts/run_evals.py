@@ -131,7 +131,20 @@ def main():
     parser.add_argument("--set", default="basic", choices=sorted(EVAL_SETS), help="Which eval set to run")
     parser.add_argument("--limit", type=int, help="Only the first N cases")
     parser.add_argument("--summarize", type=Path, help="Only (re)compute the summary of a saved results file")
+    parser.add_argument("--retry-failed", type=Path, help="Re-run only the cases that errored in a saved results file")
     args = parser.parse_args()
+
+    if args.retry_failed:
+        # E.g. the provider was overloaded (503) for a few cases - re-run just those
+        data = json.loads(args.retry_failed.read_text(encoding="utf-8"))
+        for i, result in enumerate(data["cases"]):
+            if "error" in result:
+                data["cases"][i] = run_case(result["case"], result["planted_error"])
+                print(f"{result['case']}: {'still failing' if 'error' in data['cases'][i] else 'ok'}", flush=True)
+        data["summary"] = summarize(data["cases"])
+        save(args.retry_failed, data)
+        print(json.dumps(data["summary"], indent=2, ensure_ascii=False))
+        return
 
     if args.summarize:
         data = json.loads(args.summarize.read_text(encoding="utf-8"))

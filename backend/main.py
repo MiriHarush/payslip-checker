@@ -1,4 +1,5 @@
 import io
+import json
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -15,7 +16,7 @@ from db import DATABASE_URL, SCHEMA, connect
 from extract import extract_text
 from llm import extract_payslip
 from redact import redact
-from schemas import ChatRequest, ChatResponse, PayslipAnalysis
+from schemas import ChatRequest, ChatResponse, PayslipAnalysis, SampleEmployee
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 
@@ -135,8 +136,22 @@ def sample_ids() -> list[str]:
 
 
 @app.get("/samples")
-def list_samples() -> list[str]:
-    return sample_ids()
+def list_samples() -> list[SampleEmployee]:
+    """The synthetic demo employees, with a few details to show on their cards."""
+    employees = []
+    for sample_id in sample_ids():
+        contract_file = SAMPLES_DIR / f"contract_{sample_id}.json"
+        payslip_file = SAMPLES_DIR / f"payslip_{sample_id}.json"
+        contract = json.loads(contract_file.read_text(encoding="utf-8"))
+        payslip = json.loads(payslip_file.read_text(encoding="utf-8"))["payslip"]
+        start_year = int(contract["contract"]["start_date"][:4])
+        employees.append(SampleEmployee(
+            id=sample_id,
+            first_name=contract["identity"]["full_name"].split()[0],
+            seniority_years=payslip["period_year"] - start_year,
+            base_salary=contract["contract"]["base_salary"],
+        ))
+    return employees
 
 
 @app.post("/samples/{sample_id}", response_model=PayslipAnalysis)

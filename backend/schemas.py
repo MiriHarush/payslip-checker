@@ -169,3 +169,12 @@ class AttendanceReport(BaseModel):
     month: int = Field(ge=1, le=12)
     year: int
     days: list[AttendanceDay]
+
+
+class SampleEmployee(BaseModel):
+    """A synthetic demo employee, as shown on its card (all details are made up)."""
+
+    id: str  # "001" - also the suffix of its documents (contract_001...)
+    first_name: str
+    seniority_years: int
+    base_salary: Number

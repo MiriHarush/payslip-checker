@@ -1,7 +1,7 @@
 {
   "model": "gemini / gemini-3.5-flash-lite",
   "set": "hard",
-  "date": "2026-11-25T08:16",
+  "date": "2026-11-25T17:39",
   "cases": [
     {
       "case": "h001",
@@ -11,7 +11,7 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 8.0
+      "seconds": 13.6
     },
     {
       "case": "h002",
@@ -21,7 +21,7 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 14.4
+      "seconds": 189.6
     },
     {
       "case": "h003",
@@ -31,7 +31,7 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 9.8
+      "seconds": 6.3
     },
     {
       "case": "h004",
@@ -41,47 +41,43 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 6.9
+      "seconds": 20.0
     },
     {
       "case": "h301",
       "planted_error": "overtime_no_premium",
-      "failed_checks": [],
-      "payslip_wrong_fields": [],
-      "contract_wrong_fields": [],
-      "attendance_wrong_rows": 0,
-      "attendance_rows": 21,
-      "seconds": 38.8
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
+      "failed_checks": []
     },
     {
       "case": "h302",
       "planted_error": "overtime_no_premium",
-      "failed_checks": [],
+      "failed_checks": [
+        "overtime_amounts"
+      ],
       "payslip_wrong_fields": [],
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 66.3
+      "seconds": 6.1
     },
     {
       "case": "h303",
       "planted_error": "overtime_no_premium",
-      "failed_checks": [],
+      "failed_checks": [
+        "overtime_amounts"
+      ],
       "payslip_wrong_fields": [],
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 16.8
+      "seconds": 118.2
     },
     {
       "case": "h304",
       "planted_error": "overtime_no_premium",
-      "failed_checks": [],
-      "payslip_wrong_fields": [],
-      "contract_wrong_fields": [],
-      "attendance_wrong_rows": 0,
-      "attendance_rows": 21,
-      "seconds": 24.5
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
+      "failed_checks": []
     },
     {
       "case": "h305",
@@ -93,7 +89,7 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 15.9
+      "seconds": 11.2
     },
     {
       "case": "h306",
@@ -105,7 +101,7 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 44.1
+      "seconds": 86.9
     },
     {
       "case": "h307",
@@ -117,7 +113,7 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 14.5
+      "seconds": 166.9
     },
     {
       "case": "h308",
@@ -129,7 +125,7 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 13.1
+      "seconds": 88.7
     },
     {
       "case": "h309",
@@ -141,7 +137,7 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 12.6
+      "seconds": 48.1
     },
     {
       "case": "h310",
@@ -153,7 +149,7 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 6.6
+      "seconds": 87.9
     },
     {
       "case": "h311",
@@ -165,7 +161,7 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 87.2
+      "seconds": 128.1
     },
     {
       "case": "h312",
@@ -177,67 +173,75 @@
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 23.5
+      "seconds": 13.3
     },
     {
       "case": "h313",
       "planted_error": "vacation_accrual_low",
-      "failed_checks": [],
+      "failed_checks": [
+        "vacation_accrual"
+      ],
       "payslip_wrong_fields": [],
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 74.3
+      "seconds": 62.1
     },
     {
       "case": "h314",
       "planted_error": "vacation_accrual_low",
-      "failed_checks": [],
+      "failed_checks": [
+        "vacation_accrual"
+      ],
       "payslip_wrong_fields": [],
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 32.4
+      "seconds": 26.3
     },
     {
       "case": "h315",
       "planted_error": "vacation_accrual_low",
-      "failed_checks": [],
+      "failed_checks": [
+        "vacation_accrual"
+      ],
       "payslip_wrong_fields": [],
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 21.3
+      "seconds": 12.5
     },
     {
       "case": "h316",
       "planted_error": "vacation_accrual_low",
-      "failed_checks": [],
+      "failed_checks": [
+        "vacation_accrual"
+      ],
       "payslip_wrong_fields": [],
       "contract_wrong_fields": [],
       "attendance_wrong_rows": 0,
       "attendance_rows": 21,
-      "seconds": 17.1
+      "seconds": 12.6
     }
   ],
   "summary": {
     "cases": 20,
-    "failed_runs": 0,
+    "failed_runs": 2,
     "extraction": {
-      "payslip_fields_correct": "640/640",
-      "contract_fields_correct": "200/200",
-      "attendance_rows_correct": "420/420"
+      "payslip_fields_correct": "576/576",
+      "contract_fields_correct": "180/180",
+      "attendance_rows_correct": "378/378"
     },
     "detection": {
-      "planted_errors_caught": "8/16",
+      "planted_errors_caught": "14/14",
       "by_error": {
-        "overtime_no_premium": "0/4",
+        "overtime_no_premium": "2/2",
         "pension_slightly_low": "4/4",
         "unpaid_overtime_1h": "4/4",
-        "vacation_accrual_low": "0/4"
+        "vacation_accrual_low": "4/4"
       },
       "false_alarms": 0
     },
-    "avg_seconds_per_case": 27.4
+    "avg_seconds_per_case": 61.0
   }
 }
