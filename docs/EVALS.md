@@ -21,7 +21,7 @@ is measured on exactly the same employees. A published set is never changed - a 
 
 | Set | Employees | Planted mistakes |
 |---|---|---|
-| **basic** | 10 correct + 4 x 5 error types | 5-ish overtime hours unpaid, employer pension 5% instead of the contract's, sick days accrued by the law instead of the contract, vacation balance off by a day, an extra vacation day deducted |
+| **basic** | 10 correct + 4 x 5 error types | 2-4 overtime hours (125%) unpaid, employer pension 5% instead of the contract's, sick days accrued by the law instead of the contract, vacation balance off by a day, an extra vacation day deducted |
 | **hard** | 4 correct + 4 x 4 error types | one overtime hour unpaid, pension 0.1% below the contract, vacation accrued below the contract, overtime paid without the 125%/150% premium |
 
 ## Results - `gemini-3.5-flash-lite`
