@@ -36,38 +36,62 @@
     {
       "case": "e004",
       "planted_error": null,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 13.0
     },
     {
       "case": "e005",
       "planted_error": null,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 13.8
     },
     {
       "case": "e006",
       "planted_error": null,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 13.8
     },
     {
       "case": "e007",
       "planted_error": null,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 64.1
     },
     {
       "case": "e008",
       "planted_error": null,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 10.4
     },
     {
       "case": "e009",
       "planted_error": null,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 12.6
     },
     {
       "case": "e010",
@@ -82,8 +106,14 @@
     {
       "case": "e201",
       "planted_error": "extra_vacation_day",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [
+        "vacation_used"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 12.5
     },
     {
       "case": "e202",
@@ -184,8 +214,14 @@
     {
       "case": "e210",
       "planted_error": "sick_not_accrued",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [
+        "sick_accrual"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 12.1
     },
     {
       "case": "e211",
@@ -226,8 +262,14 @@
     {
       "case": "e214",
       "planted_error": "unpaid_overtime",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [
+        "overtime_125"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 14.2
     },
     {
       "case": "e215",
@@ -244,52 +286,83 @@
     {
       "case": "e216",
       "planted_error": "unpaid_overtime",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [
+        "overtime_125"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 12.2
     },
     {
       "case": "e217",
       "planted_error": "vacation_balance_error",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [
+        "vacation_balance"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 10.7
     },
     {
       "case": "e218",
       "planted_error": "vacation_balance_error",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [
+        "vacation_balance"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 13.7
     },
     {
       "case": "e219",
       "planted_error": "vacation_balance_error",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [
+        "vacation_balance"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 10.8
     },
     {
       "case": "e220",
       "planted_error": "vacation_balance_error",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [
+        "vacation_balance"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 11.3
     }
   ],
   "summary": {
     "cases": 30,
-    "failed_runs": 14,
+    "failed_runs": 0,
     "extraction": {
-      "payslip_fields_correct": "512/512",
-      "contract_fields_correct": "160/160",
-      "attendance_rows_correct": "336/336"
+      "payslip_fields_correct": "960/960",
+      "contract_fields_correct": "300/300",
+      "attendance_rows_correct": "630/630"
     },
     "detection": {
-      "planted_errors_caught": "12/12",
+      "planted_errors_caught": "20/20",
       "by_error": {
-        "extra_vacation_day": "3/3",
+        "extra_vacation_day": "4/4",
         "low_pension": "4/4",
-        "sick_not_accrued": "3/3",
-        "unpaid_overtime": "2/2"
+        "sick_not_accrued": "4/4",
+        "unpaid_overtime": "4/4",
+        "vacation_balance_error": "4/4"
       },
       "false_alarms": 0
     },
-    "avg_seconds_per_case": 64.3
+    "avg_seconds_per_case": 41.8
   }
 }

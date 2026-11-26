@@ -58,12 +58,12 @@ How do we know it works? Synthetic employees with **known, planted mistakes**, r
 
 | Eval set | What it contains | Planted errors caught | False alarms | Extraction accuracy |
 |---|---|---|---|---|
-| **Basic** | clear mistakes (e.g. 5 overtime hours paid instead of 9) | 12 / 12 | 0 | 100% |
-| **Hard** - before | small differences, and mistakes no check looked for yet | 8 / 16 | 0 | 100% |
-| **Hard** - after adding two checks | | 14 / 14 | 0 | 100% |
+| **Basic** - 30 employees | clear mistakes (e.g. 5 overtime hours paid instead of 9) | **20 / 20** | 0 | 100% |
+| **Hard** - 20 employees, before | small differences, and mistakes no check looked for yet | 8 / 16 | 0 | 100% |
+| **Hard** - after adding two checks | | **16 / 16** | 0 | 100% |
 
-_Model: `gemini-3.5-flash-lite`. Some cases are still pending a re-run (free-tier daily quota);
-the table will be updated._
+_Model: `gemini-3.5-flash-lite`. Extraction accuracy covers 1,600 payslip fields, 500 contract
+terms and 1,050 attendance rows. Details: [docs/EVALS.md](docs/EVALS.md)._
 
 What the evals taught us:
 

@@ -46,8 +46,14 @@
     {
       "case": "h301",
       "planted_error": "overtime_no_premium",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [
+        "overtime_amounts"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 14.0
     },
     {
       "case": "h302",
@@ -76,8 +82,14 @@
     {
       "case": "h304",
       "planted_error": "overtime_no_premium",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g",
-      "failed_checks": []
+      "failed_checks": [
+        "overtime_amounts"
+      ],
+      "payslip_wrong_fields": [],
+      "contract_wrong_fields": [],
+      "attendance_wrong_rows": 0,
+      "attendance_rows": 21,
+      "seconds": 7.8
     },
     {
       "case": "h305",
@@ -226,22 +238,22 @@
   ],
   "summary": {
     "cases": 20,
-    "failed_runs": 2,
+    "failed_runs": 0,
     "extraction": {
-      "payslip_fields_correct": "576/576",
-      "contract_fields_correct": "180/180",
-      "attendance_rows_correct": "378/378"
+      "payslip_fields_correct": "640/640",
+      "contract_fields_correct": "200/200",
+      "attendance_rows_correct": "420/420"
     },
     "detection": {
-      "planted_errors_caught": "14/14",
+      "planted_errors_caught": "16/16",
       "by_error": {
-        "overtime_no_premium": "2/2",
+        "overtime_no_premium": "4/4",
         "pension_slightly_low": "4/4",
         "unpaid_overtime_1h": "4/4",
         "vacation_accrual_low": "4/4"
       },
       "false_alarms": 0
     },
-    "avg_seconds_per_case": 61.0
+    "avg_seconds_per_case": 56.0
   }
 }
