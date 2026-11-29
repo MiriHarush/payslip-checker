@@ -86,8 +86,21 @@ def answer(
             "gross_total": plain(p.gross_total),
             "total_deductions": plain(p.total_deductions),
             "net_pay": plain(p.net_pay),
+            # Plain names, so the model can't mix up which number came from where
+            # (it once said the attendance report showed the payslip's number)
             "findings": [
-                {**f.model_dump(mode="json"), "expected": plain(f.expected), "actual": plain(f.actual)}
+                {
+                    "check": f.check,
+                    "title": f.title,
+                    "ok": f.ok,
+                    "should_be": plain(f.expected),
+                    "on_payslip": plain(f.actual),
+                    "unit": f.unit,
+                    "should_be_based_on": f.sources,
+                    # The same facts as one ready sentence, written by Python, not the model
+                    "summary": f"{f.title}: לפי {' ו'.join(f.sources)} - {plain(f.expected)} {f.unit}, "
+                               f"בתלוש - {plain(f.actual)} {f.unit}.",
+                }
                 for f in analysis.findings
             ],
         }
@@ -108,7 +121,10 @@ def answer(
             name="get_payslip_findings",
             description="Get this month's payslip totals and the results of all payslip checks "
                         "(overtime vs attendance, vacation and sick days, pension). "
-                        "Each finding has ok=true/false, expected and actual values, and its sources.",
+                        "Each finding has ok=true/false, should_be (the correct value, computed "
+                        "from the documents in should_be_based_on), and on_payslip (what the "
+                        "payslip actually shows). Each finding's summary states this in one "
+                        "sentence - rely on it.",
             parameters={"type": "object", "properties": {}},
             run=get_payslip_findings,
         ),

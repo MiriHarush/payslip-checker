@@ -19,3 +19,6 @@ Thumbs.db
 
 # Eval set - regenerated from fixed seeds by scripts/run_evals.py
 backend/data/evals/
+
+# Static demo build output - the published copy lives in frontend/public/demo
+backend/data/static_demo/

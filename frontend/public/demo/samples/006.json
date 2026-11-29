@@ -1,0 +1,142 @@
+{
+  "payslip": {
+    "period_month": 10,
+    "period_year": 2026,
+    "employment_start_date": "2024-12-01",
+    "job_percentage": "100",
+    "tax_credit_points": "3.25",
+    "work_days": 17,
+    "regular_hours": "182.0",
+    "base_salary": "42500.00",
+    "hourly_rate": "233.52",
+    "overtime_125_hours": "8.0",
+    "overtime_125_amount": "2335.20",
+    "overtime_150_hours": "3.5",
+    "overtime_150_amount": "1225.98",
+    "travel_allowance": "315.0",
+    "gross_total": "46376.18",
+    "income_tax": "4637.62",
+    "national_insurance": "1855.05",
+    "health_tax": "1437.66",
+    "pension_employee": "2550.00",
+    "total_deductions": "10480.33",
+    "net_pay": "35895.85",
+    "pensionable_salary": "42500.00",
+    "pension_employer": "2762.50",
+    "severance_employer": "2550.00",
+    "vacation_days_previous_balance": "9.0",
+    "vacation_days_accrued": "1.67",
+    "vacation_days_used": "3.0",
+    "vacation_days_balance": "7.67",
+    "sick_days_previous_balance": "12.0",
+    "sick_days_accrued": "1.5",
+    "sick_days_used": "1.0",
+    "sick_days_balance": "12.5"
+  },
+  "redacted_text": "תלוש שכר לחודש 10/2026\nפרטי המעסיק\nשם המעסיק: [EMPLOYER_1]\nח.פ.: [COMPANY_ID_1]\nכתובת: [ADDRESS_1]\nפרטי העובד\nשם העובד: [NAME_1]\nמספר זהות: [ID_1]\nמספר עובד: [EMPLOYEE_NUMBER_1]\nתפקיד: טכנאי\nכתובת: [ADDRESS_2]\nחשבון בנק: [BANK_1]\nתאריך תחילת עבודה: 01/12/2024\nאחוז משרה: 100%\nנקודות זיכוי: 3.25\nנתוני נוכחות\nימי עבודה: 17\nשעות רגילות: 182.00\nתשלומים\nתיאור כמות תעריף סכום\nשכר בסיס 42,500.00\nשעות נוספות 125% 8.00 291.90 2,335.20\nשעות נוספות 150% 3.50 350.28 1,225.98\nהחזר נסיעות 315.00\nסה\"כ ברוטו 46,376.18\nערך שעה: 233.52\nניכויים\nתיאור סכום\nמס הכנסה 4,637.62\nביטוח לאומי 1,855.05\nמס בריאות 1,437.66\nפנסיה - חלק עובד 2,550.00\nסה\"כ ניכויים 10,480.33\nהפרשות מעסיק\nשכר מבוטח: 42,500.00\nתיאור סכום\nפנסיה - חלק מעסיק 2,762.50\nפיצויים 2,550.00\nיתרות ימי חופשה ומחלה\nסוג יתרה קודמת צבירה ניצול יתרה\nחופשה 9.00 1.67 3.00 7.67\nמחלה 12.00 1.50 1.00 12.50\nשכר נטו לתשלום: 35,895.85 ₪",
+  "hidden_fields": [
+    "[EMPLOYER_1]",
+    "[COMPANY_ID_1]",
+    "[ADDRESS_1]",
+    "[NAME_1]",
+    "[ID_1]",
+    "[EMPLOYEE_NUMBER_1]",
+    "[ADDRESS_2]",
+    "[BANK_1]"
+  ],
+  "findings": [
+    {
+      "check": "overtime_125",
+      "title": "שעות נוספות 125%",
+      "ok": true,
+      "expected": "8.0",
+      "actual": "8.0",
+      "unit": "שעות",
+      "sources": [
+        "דוח נוכחות",
+        "חוק שעות עבודה ומנוחה"
+      ]
+    },
+    {
+      "check": "overtime_150",
+      "title": "שעות נוספות 150%",
+      "ok": true,
+      "expected": "3.5",
+      "actual": "3.5",
+      "unit": "שעות",
+      "sources": [
+        "דוח נוכחות",
+        "חוק שעות עבודה ומנוחה"
+      ]
+    },
+    {
+      "check": "overtime_amounts",
+      "title": "תשלום על שעות נוספות",
+      "ok": true,
+      "expected": "3561.18",
+      "actual": "3561.18",
+      "unit": "₪",
+      "sources": [
+        "חוק שעות עבודה ומנוחה"
+      ]
+    },
+    {
+      "check": "vacation_used",
+      "title": "ימי חופשה שנוצלו",
+      "ok": true,
+      "expected": "3",
+      "actual": "3.0",
+      "unit": "ימים",
+      "sources": [
+        "דוח נוכחות"
+      ]
+    },
+    {
+      "check": "vacation_balance",
+      "title": "יתרת ימי חופשה",
+      "ok": true,
+      "expected": "7.67",
+      "actual": "7.67",
+      "unit": "ימים",
+      "sources": [
+        "התלוש"
+      ]
+    },
+    {
+      "check": "vacation_accrual",
+      "title": "צבירת ימי חופשה",
+      "ok": true,
+      "expected": "1.67",
+      "actual": "1.67",
+      "unit": "ימים",
+      "sources": [
+        "חוק חופשה שנתית",
+        "החוזה"
+      ]
+    },
+    {
+      "check": "sick_accrual",
+      "title": "צבירת ימי מחלה",
+      "ok": false,
+      "expected": "2",
+      "actual": "1.5",
+      "unit": "ימים",
+      "sources": [
+        "החוזה",
+        "חוק דמי מחלה"
+      ]
+    },
+    {
+      "check": "pension_employer",
+      "title": "הפרשת המעסיק לפנסיה",
+      "ok": true,
+      "expected": "2762.50",
+      "actual": "2762.50",
+      "unit": "₪",
+      "sources": [
+        "החוזה",
+        "צו ההרחבה לפנסיה חובה"
+      ]
+    }
+  ]
+}
