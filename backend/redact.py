@@ -150,8 +150,6 @@ def redact_contacts(text: str, mapping: dict[str, str]) -> str:
         redact_contacts("טלפון 050-1234567", {})       -> "טלפון [PHONE_1]"
         redact_contacts("מייל dana@example.com", {})  -> "מייל [EMAIL_1]"
     """
-    #def redact_contacts(text: str, mapping: dict[str, str]) -> str:
-    """...התיעוד נשאר..."""
     for pattern, kind in [(PHONE, "PHONE"), (EMAIL, "EMAIL")]:
         for match in pattern.finditer(text):
             value = match.group()

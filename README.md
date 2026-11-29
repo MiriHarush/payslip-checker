@@ -150,3 +150,7 @@ Tax amounts in the synthetic payslips are simplified approximations, not real ta
 - More payslip layouts from different payroll systems, and an eval set per layout
 - A separate provider for embeddings (some chat providers have none)
 - Evals for local models, side by side with the hosted one
+
+## License
+
+[MIT](LICENSE)
