@@ -1,5 +1,7 @@
 # Payslip Checker
 
+[![CI](https://github.com/MiriHarush/payslip-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/MiriHarush/payslip-checker/actions/workflows/ci.yml)
+
 **An AI system that reads an Israeli payslip, the employment contract and the attendance report,
 cross-checks them, and flags what doesn't add up** - for example, *"the attendance report shows
 9 overtime hours at 125%, the payslip paid 5"* - and explains every line in plain Hebrew.
@@ -119,7 +121,7 @@ with real data.
 - **AI:** Gemini or any OpenAI-compatible model; structured output, tool calling, embeddings
 - **Search:** PostgreSQL 16 + pgvector (HNSW index, cosine distance)
 - **Frontend:** Next.js 15, TypeScript, Tailwind CSS - Hebrew, right-to-left
-- **Infra:** Docker Compose
+- **Infra:** Docker Compose; GitHub Actions CI (tests, lint, types, build on every push); Vercel
 - **Quality:** 120 pytest tests (LLM mocked), end-to-end evals with the real model
 
 ## Project structure
