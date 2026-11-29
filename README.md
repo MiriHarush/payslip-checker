@@ -4,7 +4,9 @@
 cross-checks them, and flags what doesn't add up** - for example, *"the attendance report shows
 9 overtime hours at 125%, the payslip paid 5"* - and explains every line in plain Hebrew.
 
-> **Live demo:** _link coming soon_ - synthetic employees only, see [Privacy](#privacy).
+> **Live demo: [payslip-checker-five.vercel.app](https://payslip-checker-five.vercel.app)** -
+> synthetic employees only, see [Privacy](#privacy). The demo is fully static: every analysis
+> and answer was precomputed (`scripts/build_static_demo.py`), so no model or API key runs online.
 
 <!-- Screenshot: docs/screenshot.png -->
 
