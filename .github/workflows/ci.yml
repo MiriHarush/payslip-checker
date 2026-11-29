@@ -1,0 +1,89 @@
+# Continuous Integration: on every push and pull request, GitHub runs the checks below
+# on a fresh machine. A red X next to a commit means something broke.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend tests (pytest)
+    runs-on: ubuntu-latest
+
+    # The same database as docker-compose.yml, as a side container for the tests
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: payslip
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: payslip_checker
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U payslip -d payslip_checker"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      DATABASE_URL: postgresql://payslip:ci_only@localhost:5432/payslip_checker
+      # No API key on purpose: the tests mock the language model, so CI costs nothing
+      DEMO_MODE: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      # Font with Hebrew glyphs, for the synthetic PDF generators (as in the Dockerfile)
+      - name: Install Hebrew font
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: python -m pytest -q
+
+  frontend:
+    name: Frontend (lint, types, build)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      # Build exactly like Vercel does for the public demo
+      - name: Build (static demo)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_STATIC_DEMO: "true"
