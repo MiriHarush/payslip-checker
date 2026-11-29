@@ -8,7 +8,7 @@ cross-checks them, and flags what doesn't add up** - for example, *"the attendan
 > synthetic employees only, see [Privacy](#privacy). The demo is fully static: every analysis
 > and answer was precomputed (`scripts/build_static_demo.py`), so no model or API key runs online.
 
-<!-- Screenshot: docs/screenshot.png -->
+![The demo: the payslip paid 5 overtime hours at 125%, the attendance report shows 9](docs/screenshot.png)
 
 ## What it does
 
