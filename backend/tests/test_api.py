@@ -114,8 +114,10 @@ def test_chat_rejects_empty_question():
 def test_list_samples():
     response = client.get("/samples")
     assert response.status_code == 200
-    first = response.json()[0]
-    assert first["id"] == "001"
+    employees = response.json()
+    # Every sample is listed once, in the display order (mixed: with and without gaps)
+    assert [e["id"] for e in employees] == main.DISPLAY_ORDER
+    first = employees[0]
     assert first["first_name"]  # a synthetic name for the card
     assert first["seniority_years"] >= 0
 

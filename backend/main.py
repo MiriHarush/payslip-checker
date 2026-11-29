@@ -135,11 +135,22 @@ def sample_ids() -> list[str]:
     return sorted(p.stem.removeprefix("payslip_") for p in SAMPLES_DIR.glob("payslip_*.pdf"))
 
 
+# The order of the cards on the site. Samples 001-004 are correct and 005-008 have a
+# planted mistake, so in file order the first row was all "ok" - mix them, and start
+# with one that has a gap (the card most visitors click first).
+DISPLAY_ORDER = ["005", "001", "002", "007", "006", "003", "008", "004"]
+
+
+def display_position(sample_id: str) -> int:
+    # A sample that isn't in the list (e.g. a new one) goes to the end
+    return DISPLAY_ORDER.index(sample_id) if sample_id in DISPLAY_ORDER else len(DISPLAY_ORDER)
+
+
 @app.get("/samples")
 def list_samples() -> list[SampleEmployee]:
     """The synthetic demo employees, with a few details to show on their cards."""
     employees = []
-    for sample_id in sample_ids():
+    for sample_id in sorted(sample_ids(), key=display_position):
         contract_file = SAMPLES_DIR / f"contract_{sample_id}.json"
         payslip_file = SAMPLES_DIR / f"payslip_{sample_id}.json"
         contract = json.loads(contract_file.read_text(encoding="utf-8"))
